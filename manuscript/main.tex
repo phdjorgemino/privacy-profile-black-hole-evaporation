@@ -697,8 +697,9 @@ Generative AI tools were used for language editing, formatting and consistency c
 \end{acknowledgments}
 
 \section*{Data availability}
-The scripts, raw data, metadata and figures that support this study are openly available in Zenodo at \url{https://doi.org/10.5281/zenodo.XXXXXXX}.%% TODO(author): insert DOI after deposit
- Running \texttt{python run\_all.py} from the archive root regenerates every number and figure in the paper; fixed seeds and library versions are recorded in the accompanying JSON files.
+The scripts, raw data, metadata and figures that support this study are openly available in Zenodo at \url{https://doi.org/10.5281/zenodo.24724189} (archived version; MIT license for code, CC BY 4.0 for data).
+The same material is maintained on GitHub at \url{https://github.com/phdjorgemino/privacy-profile-black-hole-evaporation},
+where continuous integration reruns the formula checks of Appendix~\ref{app:numerics} at every change. Running \texttt{python run\_all.py} from the archive root regenerates every number and figure in the paper; fixed seeds and library versions are recorded in the accompanying JSON files.
 
 \appendix
 \numberwithin{equation}{section}
@@ -888,7 +889,7 @@ This avoids defining an aggregate $\Gamma_s(\omega)$. The species calculation of
 \section{Numerical methods}\label{app:numerics}
 % =====================================================================
 
-All numbers in Secs.~\ref{sec:privacy-numerics}, \ref{sec:decoders} and \ref{sec:carrier} come from three scripts in the supplementary archive, run with fixed seeds; library versions are stored in the metadata files. We use $\tfrac12\|\cdot\|_1$ for the trace distance and $E_\gamma(\rho\|\sigma)=\Tr(\rho-\gamma\sigma)_+$ for the hockey-stick divergence, with $\gamma=e^{\varepsilon}$.
+All numbers in Secs.~\ref{sec:privacy-numerics}, \ref{sec:decoders} and \ref{sec:carrier} come from three scripts in the public archive listed under Data availability, run with fixed seeds; library versions are stored in the metadata files. We use $\tfrac12\|\cdot\|_1$ for the trace distance and $E_\gamma(\rho\|\sigma)=\Tr(\rho-\gamma\sigma)_+$ for the hockey-stick divergence, with $\gamma=e^{\varepsilon}$.
 
 A separate script checks the formulas themselves against independent computations: the beam-splitter limits $\Gamma\to0,1$, the Bose and Fermi mixing parameters, the purity lemma by Monte Carlo sampling, the mean in Theorem~\ref{thm:privacy-whp}, the scalar low-frequency law, flux balance, the Page powers, and the arithmetic of the tables. All checks pass.
 
