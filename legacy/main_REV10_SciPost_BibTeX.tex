@@ -1,0 +1,1058 @@
+\documentclass{SciPost}
+
+% SciPost Physics Core template, version 2024-07.
+\binoppenalty=10000
+\relpenalty=10000
+
+% ====================== Encoding and language ======================
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+
+% ====================== Mathematics ======================
+\IfFileExists{mathdesign.sty}{%
+  \usepackage[bitstream-charter]{mathdesign}
+  \DeclareSymbolFont{usualmathcal}{OMS}{cmsy}{m}{n}
+  \DeclareSymbolFontAlphabet{\mathcal}{usualmathcal}
+}{%
+  \usepackage{amssymb,amsfonts}
+}
+\usepackage{mathtools}
+\usepackage{amsthm}
+\usepackage{bm}
+\usepackage{braket}
+
+% ====================== Formatting ======================
+\setlength{\emergencystretch}{3em}
+\usepackage[expansion=false]{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{float}
+\graphicspath{{figures/}}
+\usepackage{csquotes}
+\urlstyle{same}
+
+% ====================== Operators and macros ======================
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\ext}{ext}
+\DeclareMathOperator*{\minext}{min\,ext}
+\DeclareMathOperator{\poly}{poly}
+\providecommand{\dd}{\,\mathrm{d}}
+\newcommand{\dyad}[2]{\ket{#1}\!\bra{#2}}
+\newcommand{\Hilb}{\mathcal{H}}
+\newcommand{\rdm}{\rho}
+\newcommand{\Svn}{S_{\mathrm{vN}}}
+\newcommand{\SBH}{S_{\mathrm{BH}}}
+\newcommand{\sBH}{s_{\mathrm{BH}}}
+\newcommand{\ellP}{\ell_{\mathrm{P}}}
+\newcommand{\Ah}{\mathcal{A}_{H}}
+\newcommand{\Aop}{\mathcal{A}_{\mathrm{op}}}
+\newcommand{\Hin}{\Hilb_{\mathrm{in}}}
+\newcommand{\Hout}{\Hilb_{\mathrm{out}}}
+\newcommand{\Hrad}{\Hilb_{R}}
+\newcommand{\Sgen}{S_{\mathrm{gen}}}
+
+% ====================== Theorem environments ======================
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\hypersetup{
+  colorlinks,
+  linkcolor={red!50!black},
+  citecolor={blue!50!black},
+  urlcolor={blue!80!black},
+  pdftitle={Computational Accessibility and Field-Resolved Transport in Black-Hole Evaporation},
+  pdfauthor={Jorge Fernando Miño Ayala}
+}
+
+\fancypagestyle{SPstyle}{
+\fancyhf{}
+\lhead{\colorbox{scipostblue}{\bfseries\color{white}~SciPost Physics Core~}}
+\rhead{{\bfseries\color{scipostdeepblue}~Submission~}}
+\renewcommand{\headrulewidth}{1pt}
+\fancyfoot[C]{\textbf{\thepage}}
+}
+
+\begin{document}
+\pagestyle{SPstyle}
+
+\begin{center}
+{\Large\textbf{\color{scipostdeepblue}{Computational Accessibility and Field-Resolved Transport in Black-Hole Evaporation:\\A Channel-Based Perspective}}}
+\end{center}
+
+\begin{center}
+\textbf{Jorge Fernando Miño Ayala\textsuperscript{1$\star$}}
+\end{center}
+
+\begin{center}
+{\bfseries 1} Escuela Politécnica Nacional, Quito, Ecuador
+\\[\baselineskip]
+\parbox{0.82\linewidth}{\centering$\star$ Corresponding-author institutional email to be supplied before submission}
+\end{center}
+
+\section*{\color{scipostdeepblue}{Abstract}}
+\textbf{\boldmath{We separate three questions in black-hole evaporation: preservation under an assumed global isometry, accessibility to a resource-bounded decoder, and field-resolved transport through the exterior curvature barrier. The conservation result is explicitly conditional and does not establish unitarity of realistic four-dimensional evaporation. We reject a literal entanglement ``backup copy'' by no-cloning and replace it with entanglement-assisted recovery after dynamical encoding. Greybody scattering, Hawking pair creation, and superradiance are represented by distinct channel dilations. A reproducible Schwarzschild calculation sums registered angular modes for massless scalar, Weyl, photon, and graviton fields. Their normalized number spectra are pairwise distinct: the minimum Jensen--Shannon divergence is $0.09054$ nats, while frequency-grid and boundary sensitivities are $2.46\times10^{-4}$ and $8.05\times10^{-6}$ nats. Reconstructed Weyl, photon, and graviton powers agree with Page's published values within $0.21\%$. The greybody factor enters each spectrum once and is not reapplied as qubit attenuation. Finite reference-tagged and Yoshida--Yao circuits then distinguish correlation transfer from named-decoder recovery. These results validate species-dependent transport, not cryptographic hardness, microscopic message encoding, or fundamental information conservation.}}
+
+\noindent\textbf{Keywords:} information paradox; Hawking radiation; Page curve; scrambling; computational hiding; entanglement; quantum error correction; channel complexity; greybody factors.
+
+\vspace{\baselineskip}
+\noindent\textcolor{white!90!black}{%
+\fbox{\parbox{0.92\linewidth}{%
+\textcolor{white!40!black}{\begin{tabular}{@{}lr@{}}%
+  \begin{minipage}{0.54\textwidth}%
+    {\small Copyright attribution to authors. \newline
+    This work is a submission to SciPost Physics Core. \newline
+    License information to appear upon publication. \newline
+    Publication information to appear upon publication.}
+  \end{minipage} & \begin{minipage}{0.34\textwidth}
+    {\small Received Date \newline Accepted Date \newline Published Date}%
+  \end{minipage}
+\end{tabular}}
+}}
+}
+
+\linenumbers
+\vspace{10pt}
+\noindent\rule{\textwidth}{1pt}
+\tableofcontents
+\noindent\rule{\textwidth}{1pt}
+\vspace{10pt}
+
+% =====================================================================
+\section{Introduction}\label{sec:intro}
+% =====================================================================
+
+Hawking's prediction of approximately thermal emission \cite{hawking75} and his subsequent argument that this radiation erases all correlation with the collapsing state \cite{hawking76} placed semiclassical gravity in direct conflict with quantum unitarity: a pure state would evolve into a mixed one. For half a century this \emph{information paradox} has been the most demanding test of any theory of quantum gravity \cite{mathur09,raju22}.
+
+The cryptographic interpretation of black-hole evaporation is not introduced here. Direct precedents include the description of entangled black holes as ciphers of hidden information \cite{braunstein13cipher}, the Harlow--Hayden decoding obstruction \cite{harlow13}, the explicit relation between radiation decoding and quantum cryptographic primitives \cite{brakerski23}, and holographic work on complexity transfer, pseudorandom dynamics, non-isometric effective codes, and entanglement spoofing \cite{engelhardtLiu24,akers24,cryptocensorship25,spoofing26}. Accordingly, we claim neither a new microscopic theory nor novelty for the generic statement that black holes hide information. The contribution is methodological and computational: a type-checked channel dictionary, a separation of theorem from assumption, an inclusive field-resolved Schwarzschild benchmark, and falsifiable criteria specifying what would and would not count as evidence for each hypothesis.
+
+\noindent\textbf{Article type and evidentiary status.} This is a \emph{Perspective} supported by reproducible deterministic field calculations and finite-dimensional circuit illustrations. Equations labelled as theorems are standard mathematical consequences of their stated assumptions; conjectures and research targets are not results. H3 is tested as a deterministic comparison of inclusive semiclassical spectra, with numerical error and external-benchmark checks rather than sampling $p$-values. The seeded circuit ensembles remain exploratory because their production protocol was not independently preregistered. None of these computations establishes a microscopic black-hole channel or realistic four-dimensional unitarity.
+
+This manuscript expands and reorganizes the preceding proposal so that it is explicitly aligned to, and tests, the three project hypotheses:
+\begin{description}[leftmargin=2.4em,style=nextline]
+\item[\textnormal{\textbf{(H1) Anonymization/Obfuscation.}}] A black hole does not destroy information but acts as an extreme cryptographic processor: information crossing the horizon is transformed and obfuscated through interaction with the quantum fields, becoming inaccessible while unitarity (conservation) is preserved.
+\item[\textnormal{\textbf{(H2$_0$/H2$'$) Entanglement-assisted recovery.}}] The original hypothesis H2$_0$ states that an exterior entangled atom acts as a backup copy of an infalling atom. We test and reject that statement using no-cloning and monogamy. We then formulate the distinct hypothesis H2$'$: after the information has been dynamically transferred into the radiation, pre-existing entanglement may serve as a reference and recovery resource in a Hayden--Preskill/teleportation protocol requiring the appropriate side information.
+\item[\textnormal{\textbf{(H3) Field-resolved transport.}}] Distinct fields produce different transport and emission channels. We test this kinematic statement with inclusive spectra. Species dependence changes observable emission distributions, but it does not by itself establish cryptographic obfuscation, recovery rates, or microstate injectivity.
+\end{description}
+
+Sections~\ref{sec:prelim}--\ref{sec:H3} address these in turn, each with a formal model, an epistemic classification, and an explicit \emph{alignment verdict}. Section~\ref{sec:islands} reviews the gravitational resolution that localises the information; Section~\ref{sec:dictionary} tabulates the physics$\leftrightarrow$privacy dictionary; Section~\ref{sec:experiment} proposes a computational test tied to the published laboratory analogues; Sections~\ref{sec:alignment}--\ref{sec:gaps} summarise the alignment and the outstanding mathematical work.
+
+% =====================================================================
+\section{Formal preliminaries}\label{sec:prelim}
+% =====================================================================
+
+\subsection{Unitarity, fine- and coarse-grained entropy}
+
+For a closed system with Hilbert space $\Hilb$, unitarity reads $\ket{\psi(t)}=U(t)\ket{\psi(0)}$, $U^\dagger U=\mathbb{1}$; its physical content is \emph{reconstructibility} ($U^\dagger$ inverts the evolution). For a global pure state and a bipartition $\Hilb=\Hilb_A\otimes\Hilb_B$, the shared information is the entanglement entropy
+\begin{equation}\label{eq:vn}
+\rdm_A=\Tr_B\,\rdm,\qquad \Svn(\rdm_A)=-\Tr\!\left(\rdm_A\ln\rdm_A\right),\qquad \Svn(\rdm_A)=\Svn(\rdm_B),
+\end{equation}
+where the natural logarithm is used throughout. Quantum-information entropies are dimensionless and measured in nats. We write the thermodynamic black-hole entropy as $\SBH=k_B\sBH$, so that the dimensionless entropy $\sBH$---not $\SBH$---may be added to von Neumann entropies or appear in an exponential. It is essential to separate the \emph{fine-grained} entropy \eqref{eq:vn}, a global unitary invariant, from a \emph{coarse-grained} thermal entropy that may grow after inaccessible degrees of freedom or correlations have been discarded. The paradox is not resolved merely by naming this distinction: Hawking's leading semiclassical state predicts a mixed final exterior state, whereas unitary complete evaporation requires correlations that purify the radiation.
+
+\subsection{The no-go theorems as the content of conservation}
+
+\begin{theorem}[No-cloning; Wootters--Zurek, Dieks \cite{wootters82,dieks82}]\label{thm:noclon}
+There is no unitary $U$ on $\Hilb\otimes\Hilb$ and fixed $\ket{e}$ with $U\ket{\psi}\ket{e}=\ket{\psi}\ket{\psi}$ for all $\ket{\psi}$.
+\end{theorem}
+
+\begin{theorem}[No-deleting; Pati--Braunstein \cite{pati00}]\label{thm:nodel}
+No unitary maps $\ket{\psi}\ket{\psi}\mapsto\ket{\psi}\ket{\Sigma}$ with $\ket{\Sigma}$ independent of an arbitrary unknown $\ket{\psi}$. Deleting is the time reverse of cloning and equally forbidden.
+\end{theorem}
+
+\begin{theorem}[No-hiding; Braunstein--Pati \cite{braunstein07}]\label{thm:nohide}
+Let $U$ on $\Hilb_S\otimes\Hilb_A$ \emph{bleach} the system, so that the reduced final state $\rdm'_S=\sigma_S$ is independent of the input $\ket{\psi}_S$. Then
+\begin{equation}\label{eq:nohide}
+(\mathbb I_S\otimes W_A)\,
+U\big(\ket{\psi}_S\ket{0}_A\big)
+=
+\ket{\psi}_{A_1}\otimes
+\left(\sum_k\sqrt{p_k}\ket{s_k}_S\ket{k}_{A_2}\right),
+\end{equation}
+where $\sigma_S=\sum_kp_k\dyad{s_k}{s_k}$ and $W_A:\Hilb_A\to\Hilb_{A_1}\otimes\Hilb_{A_2}$ is a local isometry independent of $\ket{\psi}$. Thus the input appears intact in a subsystem of $A$ and is recoverable by an operation on $A$ alone. Information cannot hide solely in $S$--$A$ correlations; if it leaves $S$, it is in $A$.
+\end{theorem}
+
+Theorem~\ref{thm:nohide} gives a precise relocation statement for the special case of exact bleaching, and its quantum-mechanical prediction was tested by nuclear magnetic resonance \cite{samal11}. It is not a proof that black-hole evaporation is unitary. Crucially, \eqref{eq:nohide} describes \emph{relocation}, not \emph{duplication}, consistent with Theorem~\ref{thm:noclon}; this distinction governs H2 (Section~\ref{sec:H2}).
+
+\subsection{The paradox sharpened: the Page curve}
+
+A Schwarzschild hole radiates at the Hawking temperature and carries the Bekenstein--Hawking entropy,
+\begin{equation}\label{eq:THSBH}
+\begin{aligned}
+T_H&=\frac{\hbar c^3}{8\pi G M k_B},
+&\SBH&=k_B\sBH,
+&\sBH&=\frac{c^3 A}{4G\hbar}=\frac{A}{4\ellP^2},\\
+A&=\frac{16\pi G^2 M^2}{c^4},
+&\ellP^2&=\frac{G\hbar}{c^3}.
+\end{aligned}
+\end{equation}
+with $\SBH$ saturating the Bekenstein bound for the Schwarzschild radius and with $e^{\sBH}$ interpreted as the thermodynamic microstate count \cite{bekenstein73,bekenstein81}. A microscopic derivation of this count is known only in special controlled settings; for example, Strominger--Vafa reproduce it for a supersymmetric class of extremal five-dimensional holes \cite{strominger96}. Page conjectured the exact Haar-average formula, later proved by Foong and Kanno \cite{page93a,foong94}; its large-dimension diagnostic states that for $d_A\le d_B$,
+\begin{equation}\label{eq:pageavg}
+\langle\Svn(\rdm_A)\rangle\approx\ln d_A-\frac{d_A}{2d_B},
+\end{equation}
+so that under unitary evaporation \emph{to a pure radiation final state with no long-lived remnant}, and assuming Haar typicality of the global state, the fine-grained radiation entropy first rises and then falls to zero. The statement $t_{\mathrm{Page}}=O(t_{\mathrm{evap}})$ is robust at the scaling level, whereas the frequently quoted $t_{\mathrm{Page}}\approx t_{\mathrm{evap}}/2$ is model dependent because luminosity and entropy flux vary during evaporation \cite{page13}. The descending \emph{Page turn} is a consequence of unitarity plus complete evaporation and the statistical model, not of unitarity alone.
+
+% =====================================================================
+\section{Information conservation as the organizing principle}\label{sec:conservation}
+% =====================================================================
+
+Conservation of information is an explicit modeling postulate, not a result derived by the present channel construction. We first state its mathematical consequence for unitary evolution and then separate three arguments bearing on whether that postulate is physically justified for black holes.
+
+\begin{theorem}[Conservation of fine-grained information]\label{thm:conservation}
+Let a closed system evolve unitarily, $\rho(t)=U(t)\,\rho(0)\,U(t)^\dagger$ with $U^\dagger U=\mathbb{1}$. Then the spectrum $\{\lambda_i\}$ of $\rho$ is invariant, and consequently every well-defined Rényi entropy $S_\alpha(\rho)=(1-\alpha)^{-1}\ln\Tr\rho^\alpha$ for $\alpha>0$---including the von Neumann entropy $\Svn=\lim_{\alpha\to1}S_\alpha$---is conserved:
+\begin{equation}\label{eq:conservation}
+\frac{\dd\,\Svn(\rho)}{\dd t}=0,\qquad \rho(0)\ \text{pure}\ \Longrightarrow\ \Svn\big(\rho(t)\big)=0\quad\forall t.
+\end{equation}
+\end{theorem}
+
+\begin{remark}[Operational content and non-circular status]
+\label{rem:operational-conservation}
+Theorem~\ref{thm:conservation} is conditional on unitary or isometric evolution; it is not independent evidence that black-hole evaporation obeys such an evolution. Moreover, purity of the output is not by itself a conservation criterion. The reset channel
+\begin{equation}\label{eq:reset}
+\mathcal R(\rho)=\ket{0}\!\bra{0}\,\Tr\rho
+\end{equation}
+maps every pure input to a pure output, so that $S(\mathcal R(\dyad{\psi}{\psi}))=0$, while erasing all dependence on $\ket{\psi}$. Operational conservation instead requires preservation of distinguishability, equivalently reversibility on the relevant code subspace:
+\begin{equation}\label{eq:distinguishability-conservation}
+\frac12\left\|V\rho V^\dagger-V\sigma V^\dagger\right\|_1
+=
+\frac12\left\|\rho-\sigma\right\|_1
+\end{equation}
+for every pair of admissible states $\rho,\sigma$, where $V^\dagger V=\mathbb I$. For a message maximally entangled with a reference $Q$, an equivalent witness of global preservation is retention of the $Q$--output correlations.
+\end{remark}
+
+\noindent The physical content of conservation is therefore injectivity and reconstructibility, not the numerical condition $S=0$ alone. A channel destroys information whenever it makes distinct admissible inputs less distinguishable or irreversibly loses their correlations with a reference, even if its output happens to be pure. The reduced exterior channel may lose distinguishability because the interior is discarded, while the corresponding global isometry preserves it.
+
+The epistemic status of Theorem~\ref{thm:conservation} for realistic black holes must be stated with care, because the three classical arguments in its favour are \emph{not} logically on the same footing. Two of them are \emph{conditional consistency requirements}---they presuppose unitarity and constrain what unitary evaporation must look like---while only the third constitutes independent (though model-conditional) evidence:
+\begin{enumerate}[leftmargin=2.2em]
+\item \textbf{Algebraic consistency (no-hiding).} \emph{Conditional on} unitary evolution and exact bleaching of the chosen subsystem, Theorem~\ref{thm:nohide} forces the input to reappear \emph{intact} in the complement, recoverable by a local operation; it cannot be stored solely in correlations across that bipartition. This fixes the \emph{form} that exact bleaching must take (relocation, not dilution) and has been verified as a statement of quantum mechanics by nuclear magnetic resonance \cite{braunstein07,samal11}; it is not, by itself, evidence that black-hole evolution is unitary.
+\item \textbf{Statistical consistency (the Page turn).} \emph{Conditional on} unitarity, Haar typicality, and complete evaporation without a long-lived remnant, the fine-grained radiation entropy must trace the Page curve \eqref{eq:pageavg}, rising and then \emph{returning} to zero \cite{page93a,page93b,page13}. The descending branch is a necessary consequence of these joint assumptions---not of unitarity alone, since remnant scenarios evade it while remaining unitary \cite{chen15}. Its absence in Hawking's semiclassical calculation \cite{hawking76} is precisely the paradox.
+\item \textbf{Gravitational evidence (quantum extremal surfaces).} The island formula \eqref{eq:island} reproduces the Page turn directly from semiclassical gravity \emph{without assuming exterior unitarity as an input} (Section~\ref{sec:islands}) \cite{penington20,aemm19,ammz20,ahmst21}; in AdS/CFT \cite{maldacena98} conservation is inherited from the manifest unitarity of the boundary theory, and non-unitary alternatives face severe dynamical difficulties \cite{banks84}. This is the only line of the three that functions as evidence rather than consistency, and it remains conditional on the holographic setting and on the open objections of Section~\ref{sec:islands} \cite{geng22}.
+\end{enumerate}
+
+The correct summary is therefore conditional, not triumphal: the algebraic and statistical arguments constrain the shape that unitary evaporation would have, while the gravitational computation supplies model-dependent evidence that a Page turn is realized in controlled settings. The remainder of the manuscript examines conditional computational hiding (H1, Section~\ref{sec:H1}), entanglement-assisted relocation and recovery (H2, Section~\ref{sec:H2}), and species-dependent transport (H3, Section~\ref{sec:H3}).
+
+% =====================================================================
+\section{Hypothesis H1: conditional computational hiding}\label{sec:H1}
+% =====================================================================
+
+\subsection{Global isometry versus reduced channel}
+
+Let $\Hin$ denote the infalling-message space, $\Hilb_{B_0}$ the initial effective black-hole code subspace, $\Hilb_{B_t}$ the remaining hole, and $\Hilb_{R_t}$ the collected radiation. At finite time we model evaporation by an isometry
+\begin{equation}\label{eq:Uglobal}
+V_t:\Hin\otimes\Hilb_{B_0}
+\longrightarrow
+\Hilb_{R_t}\otimes\Hilb_{B_t},
+\qquad V_t^\dagger V_t=\mathbb I .
+\end{equation}
+It becomes a unitary $S$-matrix only after complete evaporation if the final spaces have equal dimension and no inaccessible remnant or baby-universe sector remains. For an arbitrary reference $Q$,
+\begin{equation}\label{eq:reference-evolution}
+\rho_{Q R_t B_t}
+=
+(\operatorname{id}_Q\otimes V_t)\,
+\rho_{Q M B_0}\,
+(\operatorname{id}_Q\otimes V_t^\dagger).
+\end{equation}
+The isometry preserves distinguishability globally,
+\begin{equation}\label{eq:distpres}
+\frac12\left\|V_t\rho V_t^\dagger-V_t\sigma V_t^\dagger\right\|_1
+=
+\frac12\left\|\rho-\sigma\right\|_1 .
+\end{equation}
+The exterior observer instead accesses the reduced channel
+\begin{equation}\label{eq:reduced}
+\mathcal E_t(\rho_M)=
+\Tr_{B_t}\!\left[
+V_t(\rho_M\otimes\rho_{B_0})V_t^\dagger
+\right].
+\end{equation}
+All information loss visible to this reduced description is induced by the discarded subsystem, conditional on the assumed isometry and fixed initial state of $B_0$. The factorization into $R_t$ and $B_t$ is an effective code-subspace assumption and should not be interpreted as an exact local factorization of the gravitational Hilbert space. In particular, non-isometric-code constructions show that the map from an overcomplete effective interior description to fundamental degrees of freedom need not itself be isometric at late times \cite{akers24,dewolfe23}. This does not prove non-unitarity of the fundamental theory; it requires keeping fundamental time evolution distinct from effective interior encoding.
+
+\begin{remark}[Correction of a common inconsistency]\label{rem:correction}
+It is inconsistent to credit the \emph{global} map with an increase of fine-grained von Neumann entropy while also asserting its isometric character. A dephasing channel that raises the entropy of a globally pure state is a reduced, non-unitary description. The thermodynamic change $\Delta\SBH$ is a different quantity. The consistent statement is that the reduced $\mathcal{E}_t$ may produce coarse-grained entropy while the enlarged state remains pure when its initial state is pure.
+\end{remark}
+
+\subsection{A type-correct, falsifiable finite-energy dephasing ansatz}
+
+Near a Schwarzschild horizon the geometry is locally Rindler. Keeping SI units explicit, the free boost-energy operator is
+\begin{equation}\label{eq:rindler-H}
+G_R=\int_0^\infty\dd\omega\,\hbar\omega\,a^\dagger_\omega a_\omega
+\end{equation}
+on its natural positive self-adjoint domain \cite{unruh76,birrell82,wald94}. Let $\Hilb_C$ be a specified finite-dimensional wave-packet code with positive code Hamiltonian $G_C$, and let
+$\mathcal J_{\rm in}:\mathcal B(\Hilb_C)\to\mathcal B(\Hin)$ and
+$\mathcal J_{\rm out}:\mathcal B(\Hrad^{(t)})\to\mathcal B(\Hilb_C)$ be fixed CPTP encoding and coarse-graining maps. These maps define a square effective channel
+\begin{equation}\label{eq:square-effective-channel}
+\widetilde{\mathcal E}_{t,C}
+=\mathcal J_{\rm out}\circ\mathcal E_t\circ\mathcal J_{\rm in}:
+\mathcal B(\Hilb_C)\longrightarrow\mathcal B(\Hilb_C).
+\end{equation}
+Only this explicitly identified channel may be compared with an endomorphism of $\Hilb_C$.
+
+Write the finite-dimensional spectral resolution as
+$G_C=\sum_a E_aP_a$ with $E_a\ge0$. For every registered energy resolution
+$\epsilon>0$, define the half-open spectral bins
+\begin{equation}\label{eq:energy-bin-projectors}
+\Pi_n^{(\epsilon)}
+:=\mathbf 1_{[n\epsilon,(n+1)\epsilon)}(G_C)
+=\sum_{a:\,n\epsilon\le E_a<(n+1)\epsilon}P_a,
+\qquad n\in\mathbb N_0,
+\end{equation}
+omitting empty bins. Because $\Hilb_C$ is finite-dimensional, only finitely many
+terms are nonzero, $\Pi_n^{(\epsilon)}\Pi_m^{(\epsilon)}=\delta_{nm}\Pi_n^{(\epsilon)}$,
+and $\sum_n\Pi_n^{(\epsilon)}=\mathbb I_C$. Define
+\begin{equation}\label{eq:dephasing-ansatz}
+\Ah^{(\epsilon)}
+=\mathcal U_H\circ\mathcal D_C^{(\epsilon)}\circ\mathcal U_{H'},
+\qquad
+\mathcal D_C^{(\epsilon)}(\rho)
+=\sum_n\Pi_n^{(\epsilon)}\rho\Pi_n^{(\epsilon)},
+\end{equation}
+where $\mathcal U_X(\rho)=U_X\rho U_X^\dagger$ and $U_H,U_{H'}$ act on $\Hilb_C$. This ansatz is CPTP and unital. It is not a hash function and provides no cryptographic property.
+
+For a Hermiticity-preserving map $\Phi$ on $\Hilb_C$, energy bound $E$, and an ancilla $A$ with $\dim A=\dim C$, define \cite{shirokov18}
+\begin{equation}\label{eq:energy-diamond}
+\|\Phi\|_{\diamond,G_C,E}
+=\sup_{\substack{\rho_{CA}\ge0,\ \Tr\rho_{CA}=1\\
+\Tr(G_C\rho_C)\le E}}
+\big\|(\Phi\otimes\operatorname{id}_A)(\rho_{CA})\big\|_1 .
+\end{equation}
+The proposed comparison is the finite, type-correct discrepancy
+\begin{equation}\label{eq:diamond-discrepancy}
+\Delta_{t,C}(\epsilon,E)
+=\big\|\widetilde{\mathcal E}_{t,C}-\Ah^{(\epsilon)}\big\|_{\diamond,G_C,E}.
+\end{equation}
+No limit $\epsilon\to0$ is assumed. Equation~\eqref{eq:energy-bin-projectors} makes the family operationally definite: changing $\epsilon$ changes a declared coarse-energy measurement, with a fixed bin origin at zero and half-open boundary convention. It is a research question whether any physically derived reduced channel makes $\inf_{\epsilon>0}\Delta_{t,C}$ small. Because $\Ah^{(\epsilon)}$ is unital, whenever $\Tr(G_C)/d_C\le E$ one has the falsification witness
+\begin{equation}\label{eq:unital-witness}
+\Delta_{t,C}(\epsilon,E)
+\ge
+\left\|\widetilde{\mathcal E}_{t,C}(\mathbb I_C/d_C)-\mathbb I_C/d_C\right\|_1 .
+\end{equation}
+A nonzero lower bound rules out convergence to this ansatz and motivates a non-unital loss/amplifier model instead.
+
+\begin{proposition}[Thermal coarse-grained entropy, independent of the ansatz]\label{prop:entropy}
+If the leading Hawking reduced state on a chosen mode algebra is approximated by
+$\rho_{\rm th}=Z^{-1}e^{-\beta_H H}$, with $\beta_H=(k_BT_H)^{-1}$, then
+\begin{equation}\label{eq:Scoarse}
+S_{\rm c.g.}(\rho_{\rm th})
+=-\Tr(\rho_{\rm th}\ln\rho_{\rm th})
+=\beta_H\langle H\rangle+\ln Z.
+\end{equation}
+This identity is a property of the Gibbs state and is not derived from \eqref{eq:dephasing-ansatz}. For quasistatic mass loss the first law is
+$\dd(Mc^2)=T_H\dd\SBH$; hence emitted energy satisfies
+$\dd E_{\rm rad}=-\dd(Mc^2)$ and the coarse-grained radiation entropy may be written
+$\dd S_{\rm rad}^{\rm(c.g.)}\simeq-\eta\,\dd\SBH/k_B$ in dimensionless units, with a model-dependent $\eta=O(1)$ \cite{zurek82,page76a,page13}. This thermodynamic bookkeeping neither establishes global unitarity nor identifies the purifying correlations.
+\end{proposition}
+
+\begin{remark}[Stinespring dilation]\label{rem:stinespring}
+Completeness and orthogonality of the projectors imply that $\mathcal D_C^{(\epsilon)}$ is CPTP and admits
+\begin{equation}\label{eq:stinespring}
+\mathcal D_C^{(\epsilon)}(\rho)=\Tr_E[W\rho W^\dagger],\qquad
+W\ket{\varphi}_C=\sum_n\Pi_n^{(\epsilon)}\ket{\varphi}_C\otimes\ket n_E,
+\qquad W^\dagger W=\mathbb I_C.
+\end{equation}
+The environment stores the sector label. Discarding it creates reduced-state irreversibility; the dilation itself does not produce global fine-grained entropy.
+\end{remark}
+
+\subsection{Scrambling, chaos, and redundant encoding}
+
+If a $k$-qubit diary falls into an \emph{old} hole, already maximally entangled with its early radiation, it is reconstructible from $k+O(1)$ further quanta once scrambling has occurred \cite{hayden07}; recovery is \emph{conditional} on access to the early radiation and the internal dynamics---a side channel. Black holes are conjectured to realize a fast-scrambling scale \cite{sekino08,lashkari13},
+\begin{equation}\label{eq:tscr}
+t_*\sim\frac{\hbar\beta}{2\pi}\,\ln\sBH
+=\frac{\hbar}{2\pi k_B T_H}\,\ln\sBH,
+\qquad \beta=\frac{1}{k_B T_H},
+\end{equation}
+logarithmic in the dimensionless entropy. This is a conjectured parametric scale for suitable few-body dynamics, not a universal minimum for every architecture. In a large-$N$ regime an out-of-time-order correlator may exhibit the schematic early-time behavior $C(t)\propto N^{-1}e^{\lambda_Lt}$ \cite{larkin69,shenker14}. Under the analyticity, causality, and factorization assumptions of Maldacena--Shenker--Stanford, its Lyapunov exponent obeys \cite{mss16}
+\begin{equation}\label{eq:chaosbound}
+\boxed{\;\lambda_L\le\frac{2\pi k_B T}{\hbar}\;}
+\end{equation}
+The bound holds under analyticity, causality, and factorization assumptions and is saturated at leading semiclassical order by important holographic systems, including the Sachdev--Ye--Kitaev model \cite{maldacena16syk}. Saturation diagnoses rapid operator growth; it does not by itself imply average-case decoding hardness, one-wayness, pseudorandomness, or any cryptographic security definition. Holographic encoding is a quantum error-correcting code: interior operators are reconstructible from boundary regions whose entanglement wedges contain them and are protected against appropriate subregion erasures \cite{adh15,happy15,harlow17}.
+
+\subsection{The complexity barrier and conditional computational hiding}
+
+Harlow and Hayden established a task-specific conditional obstruction \cite{harlow13}:
+\begin{theorem}[Scope-corrected Harlow--Hayden statement]\label{thm:hh}
+For the promised family of decoding instances constructed by Harlow and Hayden, a uniform polynomial-time quantum procedure that correctly decodes every allowed instance would imply $\mathrm{SZK}\subseteq\mathrm{BQP}$, subject to the state-preparation and access assumptions of the reduction.
+\end{theorem}
+\noindent This is a worst-case, all-instances obstruction; it does not by itself give average-case hardness for one fixed astrophysical black hole. The distinction and its cryptographic consequences are analyzed explicitly by Brakerski \cite{brakerski23}. A generic scaling $t_{\mathrm{dec}}\sim\exp(\sBH)$ remains conjectural \cite{harlow13,python20,susskind16}. A model radiation state whose decoding is related to an injective one-way function $f$ is reviewed in \cite{harlowRMP16}, \S6.4:
+\begin{equation}\label{eq:aaronson}
+\ket{\psi}_{\mathcal R B H}\propto\sum_x\Big(\ket{x,0}_{\mathcal R}\ket{0}_B+\ket{f(x),1}_{\mathcal R}\ket{1}_B\Big)\ket{x}_H,
+\end{equation}
+where a construction-specific hard-core predicate can hide a specified classical correlation under its cryptographic assumption \cite{harlowRMP16,brakerski23}. This does \emph{not} justify the basis-independent statement that all correlation detection is hard: the accessible registers, measurement basis, target predicate, phase information, and adversarial advantage must be declared separately.
+
+\begin{remark}[Scope of the computational-hiding claim]\label{rem:owf}
+Harlow--Hayden establishes a conditional decoding-complexity obstruction for a specified task. Recent work relates approximately pseudorandom holographic dynamics to horizon formation \cite{cryptocensorship25} and EFI or pseudoentangled ensembles to geometric decoding obstructions \cite{aaronson24,spoofing26}. None proves that generic astrophysical evolution implements a one-way function. We therefore reserve \enquote{computational hiding} for a statement with an explicit security parameter, input ensemble, adversary class, access model, and average-case reduction. Program obfuscation is a distinct notion \cite{barak12,garg16}.
+\end{remark}
+
+\subsection{Correlation-transfer and circuit-bounded recovery diagnostics}
+
+Let $Q$ be a nontrivial reference with $S(Q)>0$, and let $R_t\subseteq R_{t+1}$ denote nested collected-radiation registers. Define
+\begin{equation}\label{eq:aop}
+\Aop(t)=1-\frac{I(Q\!:\!R_t)}{2S(Q)},
+\qquad I(Q\!:\!R_t)=S(Q)+S(R_t)-S(QR_t).
+\end{equation}
+This is a normalized \emph{correlation-transfer} diagnostic, not a cryptographic obfuscation measure.
+
+\begin{proposition}[Bounds and monotonicity]\label{prop:aop}
+For every state with $S(Q)>0$, $0\le\Aop(t)\le1$. If $R_{t+1}=R_tE_{t+1}$, then $\Aop(t+1)\le\Aop(t)$.
+\end{proposition}
+\begin{proof}
+The Araki--Lieb inequality \cite{araki70} gives $I(Q:R_t)\le2S(Q)$ and mutual information is nonnegative. Moreover,
+$I(Q:R_{t+1})-I(Q:R_t)=I(Q:E_{t+1}\mid R_t)\ge0$ by strong subadditivity.
+\end{proof}
+
+Let $\Phi_{MQ}$ be maximally entangled and adopt the squared Uhlmann fidelity
+\begin{equation}\label{eq:fidelity-convention}
+F(\rho,\sigma)=\left[\Tr\sqrt{\sqrt\rho\,\sigma\sqrt\rho}\right]^2.
+\end{equation}
+Fix a universal gate set, a polynomial $p$, uniform circuit generation, at most $p(\lambda)$ ancillas, and CPTP decoders
+$\mathcal D:\mathcal B(\Hrad^{(t)})\to\mathcal B(\Hilb_M)$ implementable with at most $p(\lambda)$ gates. Denote this class by $\mathcal C_{\lambda,p}$. The corresponding recovery error is
+\begin{equation}\label{eq:aopC}
+\Aop^{\mathcal C_{\lambda,p}}(t)
+=1-\sup_{\mathcal D\in\mathcal C_{\lambda,p}}
+F\!\left((\mathcal D\otimes\operatorname{id}_Q)(\rho_{R_tQ}),\Phi_{MQ}\right).
+\end{equation}
+This quantity is defined relative to the stated circuit and access model. It need not be efficiently computable merely because it is well defined.
+
+For the asymptotic target, let $d_M=2^{k(\lambda)}$, let $z_V$ be the public description available for an instance $V$, and let $X_t=R_tE_{\rm side}$ denote \emph{exactly} the quantum registers granted to the decoder; $E_{\rm side}$ may be trivial but cannot be changed after seeing the instance. With $M$ maximally entangled with $Q$, a uniform QPT decoder family $\mathsf D=\{\mathcal D_{\lambda,z}\}_\lambda$ has deterministic entanglement-recovery advantage
+\begin{equation}\label{eq:det-recovery-advantage}
+\operatorname{Adv}^{\rm det}_{\mathsf D}(\lambda,t)
+:=\mathbb E_{V\leftarrow\mathfrak E_\lambda}
+F\!\left[
+(\mathcal D_{\lambda,z_V}\otimes\operatorname{id}_Q)(\rho^V_{X_tQ}),
+\Phi_{MQ}
+\right]-\frac{1}{d_M^2}.
+\end{equation}
+The baseline $d_M^{-2}$ is the Bell overlap achievable by a constant output uncorrelated with the maximally mixed reference. To include postselection, let $\mathcal J^{\rm succ}_{\lambda,z}$ be a uniform QPT trace-nonincreasing success branch, define
+\begin{align}
+p_V&=\Tr\!\left[(\mathcal J^{\rm succ}_{\lambda,z_V}\otimes\operatorname{id}_Q)(\rho^V_{X_tQ})\right],\nonumber\\
+F_V^{\rm cond}&=
+F\!\left[
+\frac{(\mathcal J^{\rm succ}_{\lambda,z_V}\otimes\operatorname{id}_Q)(\rho^V_{X_tQ})}{p_V},
+\Phi_{MQ}
+\right]\quad(p_V>0),\label{eq:heralded-quantities}
+\end{align}
+and assign zero contribution when $p_V=0$. Its success-weighted advantage is
+\begin{equation}\label{eq:heralded-recovery-advantage}
+\operatorname{Adv}^{\rm her}_{\mathsf J}(\lambda,t)
+:=\mathbb E_{V\leftarrow\mathfrak E_\lambda}
+\left[p_V\left(F_V^{\rm cond}-d_M^{-2}\right)_+\right].
+\end{equation}
+This definition prevents a decoder with non-negligible heralding probability and high conditional fidelity from being hidden by a deterministic-only metric.
+
+\begin{conjecture}[Average-case post-Page hiding target]\label{conj:efi}
+Let the fixed security parameter be the initial entropy in bits,
+\begin{equation}\label{eq:security-parameter}
+\lambda=\left\lfloor\frac{\sBH(0)}{\ln2}\right\rfloor .
+\end{equation}
+There may exist an efficiently samplable ensemble $\mathfrak E_\lambda$ of evaporation isometries, a fixed input/reference preparation of message length $k(\lambda)$, public descriptions $z_V$, an access rule $X_t$, and a post-Page interval such that
+\begin{equation}\label{eq:postpage-info}
+\Pr_{V\leftarrow\mathfrak E_\lambda}
+\!\left[I(Q:X_t)\ge2\ln d_M-\varepsilon(\lambda)\right]
+\ge1-\operatorname{negl}(\lambda),
+\end{equation}
+while the following quantifiers hold: for \emph{every} uniform QPT deterministic decoder family $\mathsf D$ and every uniform QPT heralded instrument $\mathsf J$, there are negligible functions $\nu_{\mathsf D}$ and $\nu_{\mathsf J}$ satisfying
+\begin{equation}\label{eq:postpage-bounded}
+\operatorname{Adv}^{\rm det}_{\mathsf D}(\lambda,t)\le\nu_{\mathsf D}(\lambda),
+\qquad
+\operatorname{Adv}^{\rm her}_{\mathsf J}(\lambda,t)\le\nu_{\mathsf J}(\lambda).
+\end{equation}
+At the same time, instance-dependent recovery is information-theoretically possible: there exists a not-necessarily-efficient CPTP family $\{\mathcal R_{V,t}\}$ such that
+\begin{equation}\label{eq:postpage-unbounded}
+\mathbb E_{V\leftarrow\mathfrak E_\lambda}
+F\!\left[(\mathcal R_{V,t}\otimes\operatorname{id}_Q)(\rho^V_{X_tQ}),\Phi_{MQ}\right]
+\ge1-\varepsilon(\lambda),
+\end{equation}
+where $\varepsilon$ and $\operatorname{negl}$ are negligible.
+\end{conjecture}
+
+This target is not established here. The order of quantifiers fixes each uniform adversary independently of the sampled instance while allowing it the declared public description $z_V$; no instance-dependent supremum sits inside a probability over $V$. A proof still requires a concrete ensemble, uniformity and precision conventions, an access model, and an average-case reduction. A finite statevector experiment can estimate \eqref{eq:aop} and selected decoders, but cannot quantify over all QPT families or infer asymptotic hardness.
+
+\subsection{Laboratory scope}
+
+Scrambling has been realized and verified in laboratory quantum systems: an ion-trap experiment conditionally teleports a state through a tunable scrambling unitary \cite{landsman19}, and superconducting-processor experiments map the spatiotemporal spread of quantum information \cite{mi21}. These experiments test local hiding with global preservation, not computational hardness. Their circuits are known to the experimenter, and the Yoshida--Yao decoder is correspondingly efficient \cite{yoshidaYao19}. Scrambling is therefore not evidence of one-wayness; the stronger content of H1 remains conditional and without a direct laboratory test.
+
+\begin{remark}[H1 verdict]\label{rem:H1}
+H1 is a conditional research target, not a validated black-hole mechanism. An assumed global isometry preserves distinguishability while a reduced channel can hide information locally, and Harlow--Hayden supplies a worst-case obstruction for a specified task. No average-case reduction establishes that a fixed astrophysical black hole implements a cryptographic one-way function.
+\end{remark}
+
+% =====================================================================
+\section{Hypothesis H2: rejection of literal backup and formulation of assisted recovery}\label{sec:H2}
+% =====================================================================
+
+\subsection{Why a literal backup is impossible}
+
+\paragraph{No-cloning.} A Bell pair $\tfrac{1}{\sqrt2}(\ket{00}+\ket{11})$ carries \emph{no} local information about any third state: each qubit, traced over its partner, is the maximally mixed $\tfrac12\mathbb{1}$. \enquote{Backup} means a copy, forbidden by Theorem~\ref{thm:noclon}.
+
+\paragraph{Monogamy.} A maximally entangled exterior partner cannot also be entangled with anything else, by the Coffman--Kundu--Wootters inequality for three-qubit tangles $\tau$ \cite{coffman00},
+\begin{equation}\label{eq:ckw}
+\tau(A\,|\,BC)\ge\tau(A\,|\,B)+\tau(A\,|\,C),
+\end{equation}
+a three-qubit sharpening of the general monogamy of maximal entanglement. It is this general monogamy---formalized in the evaporation setting through strong subadditivity \cite{lieb73}---that underlies the AMPS firewall obstruction \cite{amps13}, the sharp form of the tension with black-hole complementarity \cite{susskind93}:
+\begin{equation}\label{eq:ssa}
+S(\rdm_{AB})+S(\rdm_{BC})\ge S(\rdm_{ABC})+S(\rdm_{B}).
+\end{equation}
+A na\"ive maximal backup therefore \emph{re-introduces} the AMPS inconsistency rather than resolving it.
+
+\paragraph{Transfer is not deletion.} The no-deleting theorem does not forbid moving an unknown state between registers. A unitary SWAP implements
+\begin{equation}\label{eq:swap-transfer}
+\operatorname{SWAP}\ket{\psi}_A\ket{0}_B
+=
+\ket{0}_A\ket{\psi}_B .
+\end{equation}
+No-deleting only forbids deleting one member of two identical unknown copies while leaving the other unchanged. The obstruction to a literal backup is therefore no-cloning and monogamy, not unitary state transfer.
+
+\subsection{The correct statement: relocation and reference}
+
+The honest physics is \emph{relocation plus scrambling}, not duplication. Under the exact-bleaching assumptions of the no-hiding theorem \eqref{eq:nohide}, the input resides intact and \emph{relocated} in the complement. For approximate channels this conclusion requires a quantitative information--disturbance or approximate-QEC bound; closeness of the complementary channel to a constant channel is tied to existence of a recovery map, with explicit norm-dependent errors \cite{ksw08,beny10}. No approximate black-hole statement follows without specifying that error. The exterior partner is a \emph{reference system}, not a copy: it diagnoses whether the message has become recoverable from the radiation, as in Hayden--Preskill \cite{hayden07}.
+
+\subsection{Teleportation as the operative paradigm}
+
+The clarifying limit is quantum teleportation \cite{bbcjpw93}: an unknown qubit can be transferred using a shared Bell pair, but the input copy is consumed and two classical bits are required. The pre-shared Bell pair contains nonlocal correlations, not the subsequently chosen unknown message by itself, and it cannot signal superluminally. Yoshida and Yao made the corresponding recovery diagnostic operational: their teleportation protocol distinguishes scrambling from decoherence when the circuit and required side information are available \cite{yoshidaYao19,landsman19}. This is the rigorous meaning of H2$'$; it is not a static backup.
+
+\subsection{\texorpdfstring{Scope of the ER\,$=$\,EPR / traversable-wormhole route}{Scope of ER=EPR / traversable-wormhole route}}
+
+The conjecture ER\,$=$\,EPR \cite{maldacena13} and the island picture (Section~\ref{sec:islands}) provide model-dependent descriptions of where interior information may be reconstructed. Recent algebraic work argues that the Page transition transfers an emergent high-complexity operator subalgebra from the black hole to the radiation \cite{engelhardtLiu24}. A transfer through a bridge can also be engineered in a two-sided thermofield-double geometry made traversable by a double-trace coupling \cite{gao17}.
+
+\begin{remark}[Scope caveat]\label{rem:tfd}
+The traversable-wormhole recovery applies to an engineered two-sided geometry, not directly to a single astrophysical hole with one infalling atom. It is a transfer channel requiring an external coupling. The dimensionless entropy bookkeeping for a Bell pair split across the two sides is given in Appendix~\ref{app:tfd}: $S(\mathrm{BH}_R\cup A)=\sBH+\ln d$, with no $-I(A\!:\!B)$ subtraction.
+\end{remark}
+
+\begin{remark}[H2 verdict]\label{rem:H2}
+The original hypothesis H2$_0$ is rejected: an exterior entangled atom is not a backup copy of an independently prepared infalling state. The replacement H2$'$ is a distinct and narrower statement: after the dynamics has encoded the message into accessible radiation, entanglement can act as a reference and recovery resource in a protocol supplied with the required side information. Laboratory scrambling and teleportation experiments support this quantum-information mechanism \cite{yoshidaYao19,landsman19}, but do not demonstrate that a particular exterior atom stores the state of matter falling into an astrophysical black hole.
+\end{remark}
+
+% =====================================================================
+\section{Hypothesis H3: field-resolved transport and emission}\label{sec:H3}
+% =====================================================================
+
+\subsection{Field-resolved greybody channel}
+
+Distinct fields propagate differently through the exterior curvature barrier. The spectrum at infinity is filtered by frequency-, spin-, and charge-dependent \emph{greybody factors} $\Gamma_{s\ell m}(\omega)$ \cite{page76a,page76b,page77c}, giving the emission rate
+\begin{equation}\label{eq:greybody}
+\widetilde E_{mq}=\hbar(\omega-m\Omega_H)-q\Phi_H,
+\qquad
+\frac{\dd^2 N_{s\ell m}}{\dd t\,\dd\omega}
+=
+\frac{\Gamma_{s\ell m}(\omega)}
+{2\pi\left[\exp\!\left(\widetilde E_{mq}/k_BT_H\right)-(-1)^{2s}\right]},
+\end{equation}
+where $\Omega_H$ and $\Phi_H$ are the horizon angular velocity and electric potential. To describe only propagation through the exterior barrier, discretize into wave packets indexed by $j=(s,\ell,m,\omega_j)$ and attach a scattering isometry $B_j$ to every non-superradiant sector. The resulting reduced scattering channel is
+\begin{equation}\label{eq:multichannel}
+\mathcal{E}_{\mathrm{scat}}(\rho)=\Tr_{E}\!\Big[B(\rho\otimes\ket0\!\bra0_E)B^\dagger\Big],\qquad
+B=\bigotimes_{j}B_j,\qquad B^\dagger B=\mathbb{1},
+\end{equation}
+in which the non-superradiant greybody factors enter as transmissivities, not as convex weights. Equation~\eqref{eq:multichannel} is not yet a complete evaporation channel because Hawking pair creation must be included separately.
+
+\begin{table}[H]
+\centering\small
+\caption{Thermal factors in non-superradiant sectors $\widetilde E_{mq}>0$, before multiplication by the greybody response. In a bosonic superradiant sector neither factor is a standalone occupation probability: the signed product in \eqref{eq:greybody} must be used.}\label{tab:fields}
+\begin{tabular}{lccc}
+\toprule
+Field & Statistics & Thermal factor & Mode labels \\
+\midrule
+Scalar $\phi$ & Bosonic & $\big(e^{\widetilde E_{mq}/k_BT_H}-1\big)^{-1}$ & $\omega,\ell,m,q$ \\
+Dirac $\psi$ & Fermionic & $\big(e^{\widetilde E_{mq}/k_BT_H}+1\big)^{-1}$ & $\omega,j,m,q$ \\
+Gauge $A_\mu$ & Bosonic & $\big(e^{\widetilde E_{mq}/k_BT_H}-1\big)^{-1}$ & $\omega,\ell,m,\lambda,q$ \\
+Graviton $h_{\mu\nu}$ & Bosonic & $\big(e^{\hbar(\omega-m\Omega_H)/k_BT_H}-1\big)^{-1}$ & $\omega,\ell,m,\lambda$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Flux-conserving greybody scattering}\label{sec:greybody-unitarity}
+
+For Schwarzschild backgrounds, separated integer-spin perturbations in the relevant Regge--Wheeler sectors can be written as
+\begin{equation}\label{eq:reggewheeler}
+\left[\frac{\dd^2}{\dd r_*^2}+\omega^2-V_{s\ell}(r_*)\right]\psi_{s\ell m\omega}=0,
+\end{equation}
+with $r_*$ the tortoise coordinate. Dirac fields use a conserved spinor current and paired Chandrasekhar potentials. Rotating or charged Kerr--Newman backgrounds require the spin-dependent Teukolsky-type radial problem; Eq.~\eqref{eq:reggewheeler} must not be reused as a generic Kerr--Newman equation. After solving the appropriate radial equation and fixing flux normalization, bosonic Kerr--Newman asymptotic amplitudes obey
+\begin{equation}\label{eq:flux}
+\widetilde\omega
+=
+\omega-m\Omega_H-\frac{q\Phi_H}{\hbar},
+\qquad
+\lvert R_{s\ell m}\rvert^2
++\frac{\widetilde\omega}{\omega}\lvert T_{s\ell m}\rvert^2=1,
+\qquad
+\Gamma_{s\ell m}
+=
+\frac{\widetilde\omega}{\omega}\lvert T_{s\ell m}\rvert^2
+=1-\lvert R_{s\ell m}\rvert^2 .
+\end{equation}
+For $\widetilde\omega>0$, $\Gamma\in[0,1]$; for bosonic $\widetilde\omega<0$, $\Gamma<0$ and $\lvert R\rvert^2>1$, describing superradiant amplification \cite{teukolsky74}. Dirac modes require the conserved spinor current rather than an unqualified reuse of the bosonic amplitude relation and exhibit no classical superradiance \cite{unruh74}. Equation~\eqref{eq:flux} establishes conservation of the appropriate field flux. It does not, by itself, establish injectivity of the black-hole microstate-to-radiation map or conservation of quantum information; those stronger statements require a dilation including the source, interior partners, scattering environment, and all correlations.
+
+\begin{proposition}[Trace preservation of the scattering dilation]\label{prop:cptp}
+For every non-superradiant sector $j$, let $c_j$ denote the incident/residual port and append an asymptotic output port $r_j$ in its vacuum. Fix the port convention by defining the two-mode beam-splitter unitary of transmissivity $\Gamma_j\in[0,1]$,
+\begin{equation}\label{eq:beamsplitter}
+\begin{aligned}
+B_j&=\exp\!\Big[\theta_j\big(r_j^\dagger c_j-c_j^\dagger r_j\big)\Big],
+&\sin^2\theta_j&=\Gamma_j,\\
+B_j\bigl(\ket{1}_{j,c}\ket{0}_{j,r}\bigr)
+&=\sqrt{1-\Gamma_j}\,\ket{1}_{j,c}\ket{0}_{j,r}
++\sqrt{\Gamma_j}\,\ket{0}_{j,c}\ket{1}_{j,r}.
+\end{aligned}
+\end{equation}
+Thus $\Gamma_j=1$ gives complete transfer from $c_j$ to the retained asymptotic port $r_j$, whereas $\Gamma_j=0$ leaves the excitation in the discarded residual port. A physically irrelevant phase may be placed on either amplitude, but the port probabilities and the relation $\sin^2\theta_j=\Gamma_j$ are fixed. Then $B=\bigotimes_jB_j$ is unitary on the enlarged Fock space, and $\mathcal E_{\mathrm{scat}}$ in \eqref{eq:multichannel} is CPTP after tracing the residual ports collectively denoted by $E$. This establishes only the consistency of exterior scattering.
+\end{proposition}
+
+\begin{proof}
+Each generator is anti-Hermitian, hence $B_j$ is unitary. Appending $\ket0_r$ gives an isometric embedding; tensor products preserve isometry; and tracing the residual port gives a Stinespring channel on the retained asymptotic output.
+\end{proof}
+
+\begin{remark}[Pair creation and greybody scattering are distinct stages]\label{rem:full-mode-channel}
+The beam splitter of Proposition~\ref{prop:cptp} models propagation through the exterior curvature barrier; it does not generate Hawking quanta. A mode-level evaporation channel must compose the statistics-appropriate Bogoliubov pair-creation transformation with greybody scattering:
+\begin{equation}\label{eq:hawking-greybody-channel}
+\mathcal E_j(\rho)
+=
+\Tr_{P,E}\!\left[
+B_{\Gamma_j}S_{r_j}^{(s)}
+\left(\rho\otimes\ket{0}\!\bra{0}_{P}\otimes\ket{0}\!\bra{0}_{E}\right)
+S_{r_j}^{(s)\dagger}B_{\Gamma_j}^\dagger
+\right].
+\end{equation}
+Here $P$ denotes the interior partner, $E$ the scattering residual/environment, and $B_{\Gamma_j}$ the exterior attenuator dilation with the port convention of \eqref{eq:beamsplitter}. For a non-superradiant mode, the thermal parameter is fixed by
+\begin{equation}\label{eq:hawking-mixing-parameter}
+\tanh^2 r_j=e^{-\widetilde E_j/(k_BT_H)}\quad\text{(boson)},
+\qquad
+\tan^2 r_j=e^{-\widetilde E_j/(k_BT_H)}\quad\text{(fermion)}.
+\end{equation}
+Equation~\eqref{eq:hawking-greybody-channel} is a mode-level kinematic model. It contains no map from arbitrary black-hole microstates unless a separate microscopic source encoding is supplied.
+\end{remark}
+
+\begin{remark}[Superradiant sectors]\label{rem:superradiance}
+Proposition~\ref{prop:cptp} excludes bosonic sectors with $\widetilde\omega<0$, where $\Gamma_j<0$ and the beam-splitter form \eqref{eq:beamsplitter} does not exist. There the scattering process requires an amplifier dilation, represented by a two-mode squeezer,
+\begin{equation}\label{eq:squeezer}
+W_j=\exp\!\Big[r_j\big(a_j^\dagger b_j^\dagger-a_j b_j\big)\Big],\qquad
+\cosh^2 r_j=\lvert R_j\rvert^2>1,
+\end{equation}
+which is unitary on an enlarged two-mode space and reproduces superradiant amplification \cite{teukolsky74}. This ensures a valid dilation of the amplifier channel but does not establish that the full evaporation map preserves arbitrary black-hole microstate information. Fermionic modes do not exhibit the corresponding classical superradiance \cite{unruh74}.
+\end{remark}
+
+\subsection{Sampling convention at future null infinity}
+
+The computational illustration adopts one and only one of the two consistent Monte Carlo conventions. It samples a mode from the \emph{already transmitted} number spectrum at future null infinity,
+\begin{equation}\label{eq:sample-at-infinity}
+p^\infty_{s\ell m}(\omega)
+\propto
+\frac{\Gamma_{s\ell m}(\omega)}
+{\exp(\widetilde E_{\omega m}/T_H)-(-1)^{2s}},
+\end{equation}
+and conditions the qubit proxy on the occurrence of that emitted event. Consequently, $\Gamma_{s\ell m}$ appears once in \eqref{eq:sample-at-infinity}; the subsequent event-conditioned qubit transfer uses unit transmissivity. Applying $B_{\Gamma_j}$ again to a sampled node would replace the intended weight $\Gamma_j n_H(\omega_j)$ by an effective $\Gamma_j^2 n_H(\omega_j)$ and double count the exterior barrier. The alternative convention---sampling the unfiltered near-horizon thermal spectrum and then applying $B_{\Gamma_j}$---is also valid, but it is not used in the reported experiment. The two conventions answer unconditional and event-conditioned questions, respectively, and must not be mixed.
+
+Figure~\ref{fig:greybody-repro} reports the lowest-mode diagnostics for four massless Schwarzschild fields on $0.01\le 2M\omega\le1.60$. The calculation evaluates $r(r_*)$ directly rather than interpolating it inside the ODE, repeats every mode with extended boundaries, tightened tolerances, and a halved registered maximum step, records normalized flux balance, and independently checks the two Dirac partner potentials. All $4\times49$ lowest-mode solves pass the logarithmic-ratio convergence rules in Appendix~\ref{app:greybody}. These curves are intentionally modal; the inclusive H3 test below performs the angular sums separately. The scalar low-frequency limit is cross-checked against the horizon-area result \cite{das97}, and the all-spin potentials and asymptotics are independently benchmarked against published Schwarzschild calculations \cite{page76a,arbey21a,arbey21b}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\linewidth]{fig_greybody_repro.pdf}
+\caption{Lowest-multipole Schwarzschild transmission, numerical convergence, and the implemented sampling law. (a) The scalar, massless Dirac, gauge, and gravitational channels use the potentials and units specified in Appendix~\ref{app:greybody}; $4\omega^2$ is shown only in its low-frequency domain. (b) Relative changes caused by boundary extension (solid), tolerance tightening (dotted), and maximum-step halving (dashed). (c) The normalized scalar number spectrum already transmitted to future null infinity and its eight mid-quantile nodes. These deterministic diagnostics are not statistical confidence intervals, and $\Gamma$ is not applied again after panel (c) is sampled.}
+\label{fig:greybody-repro}
+\end{figure}
+
+\subsection{Inclusive H3 estimand and deterministic test}\label{sec:h3-inclusive}
+
+For the nonrotating massless comparison, let $\mathcal M_s$ be the registered angular-mode set and let $g_a$ count magnetic and physical-helicity degeneracy without double-counting the supersymmetric Dirac partners. Define the at-infinity number and power densities
+\begin{equation}\label{eq:h3-inclusive-densities}
+\begin{aligned}
+q_s^N(\omega)
+&=\frac{1}{2\pi}\sum_{a\in\mathcal M_s}
+g_a\frac{\Gamma_a(\omega)}{e^{\omega/T_H}-(-1)^{2s}},\\
+q_s^P(\omega)&=\omega q_s^N(\omega),\\
+p_s^X(\omega)&=\frac{q_s^X(\omega)}{\int_0^\infty q_s^X(u)\,\dd u},
+\qquad X\in\{N,P\}.
+\end{aligned}
+\end{equation}
+This is an inclusive sum over the declared angular modes, not a single effective $\Gamma_s$. The primary field-separation estimand is the Jensen--Shannon divergence \cite{lin91}
+\begin{equation}\label{eq:h3-jsd}
+D_{\rm JS}(p_s,p_{s'})
+=\frac12D_{\rm KL}(p_s\|m)+\frac12D_{\rm KL}(p_{s'}\|m),
+\qquad m=\frac12(p_s+p_{s'}),
+\qquad 0\le D_{\rm JS}\le\ln2,
+\end{equation}
+evaluated for the normalized number spectra on a common frequency grid. Because the calculation is deterministic, solver and discretization perturbations---not sampling $p$-values---control the numerical conclusion.
+
+The registered sums use $\ell=0,1,2$ for one real scalar degree of freedom; $j=1/2,3/2,5/2$ for one Weyl helicity; $\ell=1,2,3$ with two photon helicities; and $\ell=2,3$ with two graviton helicities. One additional mode per field is solved but excluded as a truncation sentinel. Table~\ref{tab:h3-inclusive-results} gives the integrated results in units $G=c=\hbar=k_B=1$, $2M=1$. For comparison with Page's Table~I \cite{page76a}, the Weyl result is multiplied by four one-helicity neutrino species, whereas photon and graviton results already include two helicities.
+
+\begin{table}[H]
+\centering\scriptsize
+\caption{Inclusive field-resolved results. $\dot N_s=\int q_s^N\dd\omega$ and $P_s=\int q_s^P\dd\omega$ use $2M=1$. The Page column compares the appropriately rescaled coefficient of $\hbar c^6G^{-2}M^{-2}$ with Ref.~\cite{page76a}; no scalar value was tabulated there.}\label{tab:h3-inclusive-results}
+\begin{tabular}{lccccc}
+\toprule
+Field & Modes (sentinel) & $\dot N_s$ & $P_s$ & Median $2M\omega$ & Page error \\
+\midrule
+Real scalar & $\ell=0{:}2\;(3)$ & $1.32965\!\times10^{-3}$ & $2.97513\!\times10^{-4}$ & $0.20229$ & --- \\
+Weyl, one helicity & $j=1/2{:}5/2\;(7/2)$ & $4.85779\!\times10^{-4}$ & $1.63685\!\times10^{-4}$ & $0.32667$ & $+0.052\%$ \\
+Photon, two helicities & $\ell=1{:}3\;(4)$ & $2.95975\!\times10^{-4}$ & $1.34568\!\times10^{-4}$ & $0.45072$ & $-0.201\%$ \\
+Graviton, two helicities & $\ell=2{:}3\;(4)$ & $2.21809\!\times10^{-5}$ & $1.53445\!\times10^{-5}$ & $0.69494$ & $-0.101\%$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+All 735 registered mode--frequency rows pass the stated convergence checks. The smallest pairwise number-spectrum divergence is $D_{\rm JS}=0.09054$ nats (Weyl versus photon), while the largest is $0.53261$ nats (scalar versus graviton). The maximum changes of any pairwise value under boundary replacement and frequency-grid thinning are $8.05\times10^{-6}$ and $2.46\times10^{-4}$ nats, respectively. The largest excluded-sentinel contribution to integrated power is $6.09\times10^{-5}$, and the largest finite-mode upper-tail bound beyond $2M\omega=1.60$ is $6.17\times10^{-5}$. The reconstructed Page power coefficients differ by at most $0.21\%$. Thus the separation is far larger than every recorded numerical perturbation and agrees with the independent historical benchmark.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\linewidth]{fig_h3_inclusive.pdf}
+\caption{Inclusive Schwarzschild H3 test. (a) Normalized at-infinity number spectra and (b) normalized power spectra after summing the registered angular modes and physical degeneracies in Eq.~\eqref{eq:h3-inclusive-densities}. (c) Pairwise Jensen--Shannon divergence of the number spectra, normalized by $\ln2$. The greybody factor enters each modal spectrum once. The field separation is a kinematic transport result; it is not a microstate decoder or an information-conservation test.}
+\label{fig:h3-inclusive}
+\end{figure}
+
+\subsection{Scope of D-brane spectroscopy}
+
+The D-brane calculation provides nontrivial microscopic agreement for inclusive absorption and emission rates in a special near-extremal five-dimensional system \cite{maldacenaStrominger97}. It shows that the greybody response is compatible with a microscopic description of that system. It does not prove that the spectrum uniquely identifies an arbitrary microstate, that the transfer function is invertible, or that the same conclusion holds for generic four-dimensional astrophysical black holes. We therefore treat it as model-specific evidence for microscopic structure in the rates, not as a proof of species-by-species information conservation.
+
+\subsection{Soft modes as an auxiliary ledger}
+
+Soft gauge and gravitational modes associated with horizon symmetries provide a candidate additional bookkeeping layer \cite{hps16}, though their sufficiency to carry all of the microscopic information is disputed \cite{bousso17,mirbabayi16}. We therefore include soft hair as an auxiliary, not a complete, channel.
+
+\begin{remark}[H3 verdict]\label{rem:H3}
+The kinematic form of H3 is supported: the four declared massless fields produce quantitatively distinct inclusive at-infinity number and power spectra, robust to the registered numerical perturbations and externally consistent with Page's integrated powers. The stronger information-theoretic reading remains unproved. The calculated $\Gamma_{s\ell}$ depend on the exterior geometry and field quantum numbers, not on an arbitrary black-hole microstate label; no frequency-dependent microscopic message coupling or injective source map has been derived. Consequently the spectra establish species-dependent transport, not cryptographic obfuscation, recovery-time separation, or conservation of microscopic information.
+\end{remark}
+
+% =====================================================================
+\section{Gravitational resolution: quantum extremal surfaces and islands}\label{sec:islands}
+% =====================================================================
+
+In AdS/CFT \cite{maldacena98}, a concrete realization of the holographic principle \cite{susskind95}, the boundary entropy is classically a minimal-surface area \cite{ryu06,hrt07}. In the dimensionless-entropy convention used here, the Engelhardt--Wall correction extremises \cite{engelhardt15}
+\begin{equation}\label{eq:generalized-entropy}
+\Sgen(\Sigma)=\frac{c^3A(\Sigma)}{4G_N\hbar}+S_{\mathrm{semi}}(\Sigma_{\mathrm{int}}).
+\end{equation}
+For an evaporating hole coupled to a bath, the quantum-extremal-surface prescription yields the island formula \cite{penington20,aemm19,ammz20}
+\begin{equation}\label{eq:island}
+\boxed{\;S(\mathcal R)=\minext_I\left[\frac{c^3A(\partial I)}{4G_N\hbar}+S_{\mathrm{semi}}(\mathcal R\cup I)\right].\;}
+\end{equation}
+Before the Page time the trivial surface dominates and Hawking growth is recovered; afterwards a new surface makes the entropy turn over in controlled models \cite{penington20}. Replica-wormhole constructions provide the gravitational path-integral description \cite{ammz20,ahmst20,pssy22,marolfMaxfield21}. The extension to massless long-range gravity is an active dispute: Ref.~\cite{geng22} argues for an obstruction, whereas Ref.~\cite{antonini25} gives counterexamples and a reconstruction argument for massless gravitons and asymptotically flat null infinity. This debate must be presented bilaterally. In either case, an island calculation is model-dependent theoretical evidence, not an empirical proof of a unitary four-dimensional evaporation $S$-matrix.
+
+% =====================================================================
+\section{\texorpdfstring{The physics$\leftrightarrow$privacy dictionary}{The physics--privacy dictionary}}\label{sec:dictionary}
+% =====================================================================
+
+The rigorous ingredients are the channel definitions and the task-specific conditional result of Section~\ref{sec:H1}. The remaining privacy terminology is pedagogical only. $k$-anonymity \cite{samarati01,sweeney02}, $\ell$-diversity \cite{machanavajjhala07}, and $t$-closeness \cite{li07tcloseness} concern classical data-release distributions and are not properties of Hawking radiation. Differential privacy \cite{dwork14},
+\begin{equation}\label{eq:dp}
+\Pr[\mathcal M(D)\in\mathcal S]\le e^{\varepsilon}\Pr[\mathcal M(D')\in\mathcal S]+\delta,
+\end{equation}
+is a semantic analogy rather than a property proved for Hawking radiation; program obfuscation \cite{barak12,garg16} is likewise distinct from the decoding task. Landauer's principle \cite{landauer61} and reversible computation \cite{bennett73,bennett82} distinguish logical irreversibility from reversible scrambling, but do not establish that realistic evaporation is thermodynamically cost-free.
+
+\begin{table}[H]
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{>{\raggedright\arraybackslash}p{4.1cm}>{\raggedright\arraybackslash}p{5.0cm}>{\raggedright\arraybackslash}p{4.4cm}}
+\toprule
+\textbf{Physical concept} & \textbf{Privacy / cryptographic analogue} & \textbf{Nature of the mapping} \\
+\midrule
+Harlow--Hayden decoding task & Computational hiding & Worst-case, task-specific conditional result \cite{harlow13,brakerski23} \\
+Unitary scrambling \eqref{eq:tscr} & Obfuscation; Shannon diffusion & Loose analogy; scrambling does not imply one-wayness \\
+Reduced dephasing ansatz \eqref{eq:dephasing-ansatz} & Dephasing-based hiding & Phenomenological comparison only \\
+Horizon complementarity & Indistinguishability obfuscation (iO) & Loose analogy; no functional-equivalence theorem \\
+Local thermality / global purity & $t$-closeness; differential privacy & Loose analogy; no privacy parameters proved \\
+Thermodynamic count $e^{\sBH}$ & $k$-anonymity, $\ell$-diversity & Loose analogy; no equivalence classes constructed \\
+Holographic error-correcting encoding & Quantum secret sharing & Limited code-subspace correspondence \cite{adh15,happy15} \\
+Field-resolved greybody transport \eqref{eq:greybody} & Field-dependent channel response & Structural correspondence \cite{maldacenaStrominger97} \\
+Assumed global isometry & Reversible computation & Conditional structural correspondence \\
+\bottomrule
+\end{tabular}
+\caption{Interpretive dictionary. The classifications explicitly distinguish task-specific conditional results from phenomenological and structural analogies.}
+\label{tab:dict}
+\end{table}
+
+% =====================================================================
+\section{Finite-dimensional recovery experiment}\label{sec:experiment}
+% =====================================================================
+
+The following experiment is a preregisterable finite-dimensional channel test. It is not a simulation of semiclassical gravity and cannot establish fundamental unitarity. Its purpose is to separate correlation transfer, recovery, and a declared decoherence control while preserving an unambiguous event-conditioned treatment of the greybody spectrum.
+\begin{enumerate}[leftmargin=2.2em]
+\item Prepare a $k$-qubit message $M$ maximally entangled with a reference $Q$ and append $n_B$ hole qubits.
+\item Apply either an exact Haar unitary on $S=MB$, or a brickwork circuit whose depth and approximate-design error are reported.
+\item Construct scalar frequency nodes $\omega_j$ as mid-quantiles of the at-infinity spectrum $p^\infty_{00}$ defined by Eq.~\eqref{eq:sample-at-infinity}. These sorted nodes are deterministic quadrature representatives, not an evaporation chronology.
+\item Conditioned on each emitted event, append one radiation qubit $R_j$ and apply a full proxy transfer $S_j\to R_j$. Do \emph{not} apply $\Gamma_{00}(\omega_j)$ again. A machine-checked guard requires every event-conditioned transmissivity to equal one.
+\item Compare exact Haar scrambling, the declared depth-eight brickwork architecture, and identity/no-scrambling dynamics. Measure $S(R_t)$, $I(Q:R_t)/(2S(Q))$, and \eqref{eq:aop}.
+\item In a separate Hayden--Preskill circuit, report the probabilistic Yoshida--Yao conditional fidelity jointly with its exact Born success probability, an independent mismatched-conjugate control, and complete phase damping on one output mode \cite{yoshidaYao19}. A deterministic decoder is not implemented here.
+\end{enumerate}
+The inclusive field comparison is now executed independently in Section~\ref{sec:h3-inclusive}; its primary estimand is the pairwise Jensen--Shannon divergence of modal-summed number spectra. It is deliberately not converted into a correlation-transfer contrast. Such a conversion would require a mode-dependent microscopic information coupling, and multiplying an event-conditioned qubit gate by $\Gamma$ would merely double count the exterior barrier. The calculation therefore tests the kinematic H3 statement but not its stronger information-carrying interpretation. H1's asymptotic circuit-bounded statement is likewise \emph{not} tested by exact statevector simulation; only the named finite decoder is benchmarked.
+
+\paragraph{Implemented finite models.} The released production workflow fixes $k=1$, $n_S=n_R=8$, a Haar ensemble of $N=128$ realizations, a depth-eight nearest-neighbour brickwork comparison, and master seed 20260720. Registers are $Q|S|R$ with $Q$ maximally entangled with $S_0$. Each selected $R_j$ represents a quantum already transmitted to infinity and receives one full event-conditioned proxy transfer from $S_j$. This is a bookkeeping model of collected events, not a derivation of Hawking microstate transfer or complete evaporation. Fixing $\rho_Q=\mathbb I/2$ also means that $S(R_t)$ is not distributed according to Page's Haar ensemble on all nine active qubits. We therefore call it \emph{reference-tagged radiation entropy}, not a Page curve.
+
+\subsection{Algorithmic specification, complexity, and statistical protocol}\label{sec:algospec}
+
+For the simulation to be reproducible the following must be fixed in advance; we record it here as part of the experimental design rather than deferring it to an implementation note.
+
+\paragraph{State representation and cost.} Let $n_Q=k$, $n_S=k+n_B$, and let $n_R$ be the number of appended radiation/environment proxy qubits, so the statevector contains $n=n_Q+n_S+n_R$ qubits. Let $r_t$ be the size of the measured subsystem, $\bar r_t=n-r_t$, and $q_t=\min(r_t,\bar r_t)$. Forming its reduced state by $\rho_R=\Psi\Psi^\dagger$ costs
+\begin{equation}\label{eq:simulation-time}
+T_{\mathrm{trace}}=O(2^{n+r_t}),
+\qquad
+T_{\mathrm{diag}}=O(2^{3r_t}).
+\end{equation}
+For a global pure state, the nonzero spectrum can instead be obtained from the singular values of the smaller $2^{q_t}\times2^{n-q_t}$ Schmidt matrix. The released implementation uses this route, whose dense worst-case scaling is
+\begin{equation}\label{eq:svd-cost}
+T_{\mathrm{SVD}}=O(2^{n+q_t}),
+\qquad
+M_{\mathrm{SVD}}=O(2^n+4^{q_t}),
+\end{equation}
+up to implementation-dependent workspace. The trace-plus-diagonalization costs above are alternative conservative bounds. The corresponding state and reduced-matrix storage bounds are
+\begin{equation}\label{eq:simulation-memory}
+M_{\mathrm{state}}=O(2^n),\qquad
+M_{\rho_R}=O(2^{2\min(r_t,\bar r_t)}).
+\end{equation}
+If an exact dense Haar unitary is generated on $n_S$ qubits, its storage and QR-decomposition costs are
+\begin{equation}\label{eq:haar-cost}
+M_{\mathrm{Haar}}=O(4^{n_S}),
+\qquad
+T_{\mathrm{QR}}=O(8^{n_S}).
+\end{equation}
+Applying the dense $n_S$-qubit unitary to an $n$-qubit state costs $O(2^{n+n_S})$; each of the $n_R$ local collection gates costs $O(2^n)$. If a decoder acts on an $n_{\rm dec}$-qubit statevector using $G_{\rm dec}$ local gates and evaluates $d_{\max}$ heralding projections, then
+\begin{equation}\label{eq:decoder-cost}
+T_{\rm dec}=O\!\left[(G_{\rm dec}+d_{\max})2^{n_{\rm dec}}\right],
+\qquad M_{\rm dec}=O(2^{n_{\rm dec}}),
+\end{equation}
+with an additional dense-operator factor when $U^*$ is applied as a dense matrix. Thus a conservative per-realization cost for the correlation-transfer arm is
+\begin{equation}\label{eq:total-cost}
+T_{\rm run}=O\!\left(8^{n_S}+2^{n+n_S}+n_R2^n+
+\sum_t2^{n+q_t}+T_{\rm dec}\right),
+\end{equation}
+and $N$ independent realizations multiply this cost by $N$. For $L$ greybody solves, ODE work is reported through the measured $\sum_{\ell=1}^{L}n_{\rm fev}^{(\ell)}$ rather than a hardware-independent wall time. With $B$ bootstrap resamples, $N$ realizations, and $T$ curve points, the non-studentized resampling stage costs $O(BNT)$ arithmetic and $O(BN)$ index storage in the implemented vectorization. These exponential statevector terms prohibit extrapolating finite models to cryptographic scale.
+
+\paragraph{Scrambler ensemble.} Exact Haar controls are generated by QR decomposition of complex Ginibre matrices, including the diagonal phase correction required for Haar measure \cite{edelman05}. The implemented brickwork comparison uses open nearest-neighbour connectivity, alternating even/odd bonds, Haar-random two-qubit gates, and depth eight. No frame-potential or moment calculation is supplied, so this circuit is an architecture control and is \emph{not} asserted to approximate a unitary design. All comparisons are indexed by the same production seed hierarchy, but no greybody-order contrast is formed because the sampled frequencies do not act as a second attenuation schedule.
+
+\paragraph{At-infinity spectral discretization.} The circuit's exploratory eight-node quadrature uses only the scalar $\ell=0$ transmitted number spectrum; it is not the H3 estimand. It is formed from mid-quantiles of $p^\infty_{00}(\omega)\propto\Gamma_{00}(\omega)/(e^{\omega/T_H}-1)$, with the analytic $4\omega^2$ asymptote below the first solved node, shape-preserving log--log interpolation \cite{fritsch84} on the solved interval, and a recorded upper-tail bound based on $\Gamma\le1$. Every $\omega_j$, the diagnostic $\Gamma_{00}(\omega_j)$ used inside the sampling law, modal convergence change, maximum-step check, and thinned-frequency-grid sensitivity is released. The subsequent event-conditioned transmissivity is identically one. The independent H3 calculation instead sums the registered multipoles and degeneracies on common frequency nodes according to Eq.~\eqref{eq:h3-inclusive-densities}. Schwarzschild attenuators and Kerr--Newman amplifiers remain separate; a negative absorption coefficient is never inserted into a beam splitter.
+
+\paragraph{Decoder.} The implemented exact-statevector benchmark uses $A$ as a one-qubit message, six-qubit $B$, Haar $U$ on $AB$, and either the matched $U^*$ or an independent mismatched $V^*$ on the partner system, over $N=256$ paired realizations with master seed 20260721. A third arm applies complete phase damping to output $A$ after $U$, evaluated exactly as the equal mixture of the $I$ and $Z$ branches, before matched decoding. For $d=1,\ldots,7$ projected Bell pairs it records the fidelity $F_{\rm cond}$ conditioned on all $\Phi^+$ outcomes, their exact Born probability $p_{\rm succ}$, and $Y=p_{\rm succ}F_{\rm cond}$. The quantity $Y$ is a success-weighted Bell yield, not an unconditional deterministic-decoder fidelity, because failed outcomes are not assigned output states and corrections. Efficient matched recovery with explicit $U^*$ access neither quantifies over the QPT families in Conjecture~\ref{conj:efi} nor contradicts Theorem~\ref{thm:hh}.
+
+\paragraph{Confirmatory statistical protocol.} For a future confirmatory study, all outcomes and contrasts must be registered before opening the production seeds. For an independent bounded primary variable $X_i\in[a,b]$, desired distribution-free half-width $\eta$, $m$ prespecified comparisons, and family-wise union bound $\alpha$, Hoeffding's inequality gives \cite{hoeffding63}
+\begin{equation}\label{eq:sample-size}
+N\ge\frac{(b-a)^2}{2\eta^2}\ln\!\frac{2m}{\alpha}.
+\end{equation}
+Thus a normalized outcome in $[0,1]$ uses the coefficient $1/2$, whereas a paired contrast $D_i=X_i-Y_i\in[-1,1]$ requires
+\begin{equation}\label{eq:sample-size-paired}
+N\ge\frac{2}{\eta^2}\ln\!\frac{2m}{\alpha},
+\end{equation}
+four times the former bound. We set $\alpha=0.05$. A smaller pilot may estimate variance, but pilot seeds are excluded from confirmation.
+
+Species and control schedules must use paired scramblers. Each primary effect is formed as the within-realization contrast before resampling. Registered null tests require multiplicity control, and any transition time requires a prespecified monotone model. Finite-shot experiments must report a binomial interval for heralding frequency and must score all outcomes before calling a decoder fidelity ``unconditional.'' Dephasing and deterministic-decoder controls remain mandatory for such a confirmatory experiment.
+
+\paragraph{Exploratory uncertainty reported here.} Because the present production seeds were not preregistered, no null-hypothesis $p$-value or confirmatory transition time is reported. Pointwise ensemble means use $95\%$ bias-corrected and accelerated (BCa) bootstrap intervals with 20,000 resamples \cite{diciccio96}. Architecture and decoder differences are computed within each realization; curve-level uncertainty uses a $95\%$ bootstrap maximum-absolute-deviation band and is labelled accordingly, rather than being misidentified as a studentized max-$t$ band. The identity trajectory is deterministic and receives no artificial bootstrap interval. The decoder's $p_{\rm succ}$ is an exact Born probability for each circuit, not a finite-shot proportion; its reported interval describes variation over the Haar ensemble and is therefore not a Wilson interval.
+
+\paragraph{Reproducibility gate.} The accompanying archive contains source code, compatible and exact environment files, all master seeds, raw per-realization CSV records, compressed arrays, lowest-mode and inclusive mode-resolved diagnostics, statistical metadata, vector and 600-dpi figures, and SHA-256 checksums. The command \texttt{python run\_all.py} regenerates the data and figures. A versioned public repository and persistent identifier are still absent; those must be supplied before publication. This absence limits archival availability but does not alter the deterministic convergence and Page-benchmark checks reported for H3.
+
+\subsection{Exploratory finite-model results and evidentiary status}\label{sec:results}
+
+\paragraph{Numerical solver verification.} Across the 196 lowest-mode rows, the maximum normalized flux-balance residual is $5.30\times10^{-12}$. The maximum log changes under boundary extension, tolerance tightening, and maximum-step halving are, respectively, $3.92\times10^{-4}$, $2.71\times10^{-9}$, and $6.84\times10^{-11}$. The two massless-Dirac partner potentials agree to at worst $6.81\times10^{-5}$ relative difference. At the three lowest scalar frequencies the ratios $\Gamma_{00}/(4\omega^2)$ are 1.034, 1.040, and 1.047, approaching the analytic low-frequency limit in the correct direction. The bound on the omitted scalar spectral tail above $2M\omega=1.60$ is $1.85\times10^{-8}$ of the retained integral, and thinning the solved frequency grid changes the eight scalar quantile nodes by at most $7.81\times10^{-4}$ relatively. The 735 inclusive rows additionally pass the same modal criteria; their angular truncation, finite-frequency tail, distributional sensitivity, and external Page validation are reported in Section~\ref{sec:h3-inclusive}. These checks bound the declared numerical approximations, not semiclassical model discrepancy.
+
+\paragraph{Correlation transfer.} Conditioned on eight quanta already transmitted to infinity, both the Haar and brickwork arms transfer all $Q$--system correlation to the collected proxy register by $t=8$, giving $\Aop(8)=0$ up to floating-point precision. For the Haar ensemble at $t=4$, the normalized mutual information is $0.499756$ with pointwise $95\%$ BCa interval $[0.497509,0.502002]$. The paired architecture contrast at the same collection index is $\Aop^{\rm brick}-\Aop^{\rm Haar}=-0.20107$ with BCa interval $[-0.21011,-0.19237]$. This finite-depth difference concerns where the chosen circuits place reference correlations; it is not a greybody effect or evidence of horizon hiding. The physical values $\Gamma_{00}(\omega_j)=(0.0176,0.0710,0.1478,0.2496,0.3786,0.5343,0.7145,0.9091)$ were used only to generate the at-infinity frequency distribution. Both executable guards confirm that the subsequent event-conditioned transmissivities are one and that unit transmissivity maps $\ket{10}_{SR}$ to $\ket{01}_{SR}$ up to phase.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.99\linewidth]{fig_channel_repro.pdf}
+\caption{Reference-tagged 17-qubit channel conditioned on collected events at infinity ($N=128$). (a) Radiation entropy in bits; the dash-dotted curve is only the dimension bound for the full proxy transfers, not a Hawking bound or Page prediction. (b) Correlation-transfer diagnostic. Pointwise shading gives $95\%$ BCa intervals; the deterministic identity control has no bootstrap band. (c) Within-realization brickwork-minus-Haar contrast with a $95\%$ bootstrap maximum-deviation band. The scalar greybody factor determines the sampled frequency distribution but is not reapplied as attenuation in any panel.}
+\label{fig:channel-repro}
+\end{figure}
+
+\paragraph{Probabilistic decoder.} In the matched circuit the conditional fidelity increases from $0.57147$ at $d=1$ to unity at $d=7$, while the success probability approaches $d_A^{-2}=1/4$ for the one-qubit input, as expected for maximal scrambling \cite{schuster22}. At $d=4$, $F_{\rm cond}=0.988599$ with BCa interval $[0.988451,0.988749]$. The paired matched-minus-mismatched fidelity contrast at the same $d$ is $0.73961$ with BCa interval $[0.73620,0.74296]$; the mismatched conditional state remains close to the maximally mixed Bell baseline. Complete phase damping on output $A$ before the matched decoder reduces $F_{\rm cond}$ by $0.011494$, with paired BCa interval $[0.011351,0.011642]$. This is a specified one-mode noise control, not a general noise model, but it implements the required separation between unitary scrambling and a non-unitary alternative \cite{yoshidaYao19}. In the ideal matched circuit the identity $p_{\rm succ}F_{\rm cond}=1/4$ holds at every $d$ with maximum numerical error $8.61\times10^{-16}$. Thus a rising \emph{conditional} fidelity is not a free deterministic recovery: it is accompanied by heralding probability, and the product must not be suppressed from the report.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\linewidth]{fig_yy_repro.pdf}
+\caption{Probabilistic Yoshida--Yao benchmark ($N=256$ paired Haar realizations) with matched $U^*$, independent $V^*$, and complete phase damping on one output before matched decoding. The horizontal variable $d$ counts projected Bell pairs. Error bars are pointwise $95\%$ BCa intervals over circuit realizations. (a) Fidelity conditioned on successful $\Phi^+$ projections. (b) Exact Born success probability; this is not a finite-shot proportion. (c) Success-weighted Bell yield. The matched $pF=1/4$ line is an algebraic identity of this ideal circuit, not an unconditional deterministic-decoder fidelity.}
+\label{fig:yy-repro}
+\end{figure}
+
+\paragraph{Inference boundary.} No $p$-value is reported because no confirmatory null hypothesis was preregistered before the production seeds. The narrow intervals quantify only circuit-ensemble Monte Carlo variation at fixed size and architecture; they exclude truncation of physical field content, uncertainty in the microscopic evaporation map, and extrapolation error. The results validate implementation-level identities, an event-conditioned correlation-transfer proxy, and one explicit phase-damping control. They do not prove asymptotic decoding hardness, a species-resolved information carrier, the dephasing ansatz of Eq.~\eqref{eq:dephasing-ansatz}, or unitarity of realistic black-hole evaporation.
+
+% =====================================================================
+\section{Alignment with the three hypotheses}\label{sec:alignment}
+% =====================================================================
+
+\begin{table}[H]
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.9cm}>{\raggedright\arraybackslash}p{3.8cm}>{\raggedright\arraybackslash}p{4.8cm}>{\raggedright\arraybackslash}p{2.8cm}}
+\toprule
+\textbf{Hyp.} & \textbf{Original claim} & \textbf{Corrected / rigorous form} & \textbf{Status \& support} \\
+\midrule
+H1 & Horizon obfuscates while preserving unitarity. & An assumed global isometry preserves distinguishability; the reduced channel may hide information, while computational hardness requires an explicit security model. & \textbf{Conditional target}; worst-case obstruction \cite{harlow13,brakerski23}; no average-case proof for a fixed hole. \\
+H2 & Entangled exterior atom is a dynamical backup of the infalling atom. & H2$_0$ is rejected; H2$'$ treats entanglement as a reference and recovery resource after dynamical encoding. & \textbf{Original rejected}; H2$'$ is a standard controlled-circuit mechanism, not a validation of H2$_0$ \cite{yoshidaYao19,landsman19}. \\
+H3 & Fields participate in anonymizing information. & Greybody factors and Bogoliubov transformations define species-dependent transport and emission channels; an at-infinity sample must not be attenuated a second time. & \textbf{Kinematics supported}; inclusive scalar, Weyl, photon, and graviton spectra are distinct and reproduce Page's powers, but no microstate-dependent information coupling is derived. \\
+\bottomrule
+\end{tabular}
+\caption{Epistemic status of the three hypotheses. Reformulation does not constitute validation: H2$_0$ is rejected, H2$'$ is a distinct operational statement, and H1/H3 retain explicit proof or data obligations.}
+\label{tab:alignment}
+\end{table}
+
+% =====================================================================
+\section{Discussion: theorem, conjecture, analogy}\label{sec:discussion}
+% =====================================================================
+
+\paragraph{Theorems and conditional results.} No-cloning~\ref{thm:noclon}, no-deleting~\ref{thm:nodel}, no-hiding~\ref{thm:nohide}, Page's average-entropy result \eqref{eq:pageavg}, strong subadditivity \eqref{eq:ssa}, and the bounds on the correlation-transfer diagnostic are mathematical results in their stated domains. The chaos bound \eqref{eq:chaosbound} requires its analyticity and factorization assumptions. Harlow--Hayden \ref{thm:hh} is a task-specific conditional complexity result, not a proof of generic black-hole one-wayness.
+
+\paragraph{Conjectures and falsifiable ansatz.} Conjectural claims include generic $\exp(\sBH)$ decoding cost, the average-case post-Page target in Conjecture~\ref{conj:efi}, ER\,$=$\,EPR \cite{maldacena13}, and the sufficiency of soft hair \cite{bousso17,mirbabayi16}. Equation~\eqref{eq:dephasing-ansatz} is instead a falsifiable phenomenological ansatz, quantified by \eqref{eq:diamond-discrepancy}; it is neither a microscopic derivation nor a cryptographic primitive. The extension of islands to massless, asymptotically flat gravity is an active technical dispute: the long-range-gravity obstruction of \cite{geng22} and the counterexamples and operator construction of \cite{antonini25} must be assessed under their different assumptions.
+
+\paragraph{Analogies.} The privacy mappings in Table~\ref{tab:dict} are interpretive unless explicitly classified otherwise. No claim is made that a black hole literally implements differential privacy, $k$-anonymity, a hash function, or program obfuscation.
+
+\paragraph{On consensus.} Within a specified AdS/CFT duality, unitary boundary evolution supplies strong evidence for bulk information preservation, but this is not a theorem about realistic four-dimensional asymptotically flat evaporation \cite{maldacena98,banks84}. Replica-wormhole and island calculations recover Page-curve behavior in controlled models, while their interpretation and extension remain assumption-dependent \cite{ammz20,ahmst20,pssy22,geng22,antonini25}. The paradox is constructively controlled in important models, not closed in full generality \cite{unruhwald17,raju22}.
+
+% =====================================================================
+\section{Mathematical gaps and next steps}\label{sec:gaps}
+% =====================================================================
+
+The present revision corrects the TFD bookkeeping, supplies trace-preserving scattering dilations, separates Hawking pair creation from greybody propagation, defines channel-level diagnostics, and executes finite-model numerical checks. Those checks do not close the following outstanding problems.
+\begin{enumerate}[leftmargin=2.2em]
+\item \textbf{Evaluate or falsify the dephasing ansatz.} Derive a microscopic reduced channel on an explicit code, evaluate or bound $\inf_\epsilon\Delta_{t,C}(\epsilon,E)$ in \eqref{eq:diamond-discrepancy}, and use the unital witness \eqref{eq:unital-witness}; no hash terminology should be restored without proved cryptographic properties.
+\item \textbf{Prove Conjecture~\ref{conj:efi}.} Construct $\mathfrak E_\lambda$, the public description $z_V$, and the access register $X_t$, then establish the deterministic and heralded average-case bounds in \eqref{eq:postpage-bounded} for every uniform QPT family.
+\item \textbf{Extend H3 beyond the Schwarzschild massless benchmark.} Add massive thresholds, particle/antiparticle multiplicities, and Kerr--Newman sectors using the appropriate Teukolsky/current normalization and amplifier dilation. Register angular and frequency truncations for each new background; a negative absorption coefficient must never be inserted as a beam-splitter transmissivity.
+\item \textbf{Derive an information-sensitive field coupling.} The present inclusive spectra validate species-dependent transport but are independent of arbitrary microstate labels. A recovery-time or obfuscation estimand requires a microscopic source map or code in which message observables couple to field modes. Only then can a field-conditioned decoder be registered; $\Gamma$ must not be reapplied after sampling $p_s^\infty$.
+\item \textbf{Scale beyond exact statevectors.} Use methods appropriate to the observable and circuit family, while reporting that stabilizer methods apply only to Clifford-compatible submodels and do not reproduce generic Haar dynamics.
+\item \textbf{Strengthen the Harlow--Hayden connection.} Seek an explicit security model and average-case hardness result rather than inferring cryptographic one-wayness from scrambling or worst-case complexity.
+\item \textbf{Compare island assumptions explicitly.} Map the split-property and long-range-gravity assumptions of \cite{geng22} against the massless-graviton constructions of \cite{antonini25}; state precisely which observable algebra, asymptotics, replica ensemble, and multi-copy operational assumptions are used.
+\end{enumerate}
+
+% =====================================================================
+\section{Conclusions}\label{sec:conclusions}
+% =====================================================================
+
+The revised framework separates three logically different questions: preservation by an assumed fundamental isometry, accessibility to a resource-bounded decoder, and species-dependent exterior transport. H1 remains an average-case computational-hiding target with explicit deterministic and heralded security quantifiers: Harlow--Hayden gives a worst-case, task-specific obstruction, not generic black-hole one-wayness. H2$_0$ is rejected by no-cloning and monogamy; H2$'$ is the distinct statement that entanglement and side information can assist recovery after a dynamical encoding. The kinematic content of H3 is now quantitatively supported: inclusive scalar, Weyl, photon, and graviton spectra are pairwise separated well beyond recorded numerical sensitivities and reproduce Page's integrated powers within $0.21\%$. This does not establish the stronger claim that fields anonymize arbitrary microstate information, because no microstate-dependent source coupling has been derived. The workflow also samples radiation already transmitted to infinity without reapplying $\Gamma$, measures correlation transfer in an event-conditioned finite unitary proxy, and compares matched, mismatched, and phase-damped teleportation circuits. The only conservation law proved here remains the conditional identity $\langle\psi|\phi\rangle=\langle V\psi|V\phi\rangle$ for an assumed isometry; it does not derive the isometry of realistic evaporation. Entropy curves, flux conservation, greybody factors, computational inaccessibility, and finite-dimensional simulations cannot individually supply that premise.
+
+\section*{Acknowledgements}
+The author acknowledges the research environment provided by Escuela Polit\'ecnica Nacional.
+
+\paragraph{Author contributions}
+J.F.M.A.: conceptualization, formal analysis, methodology, software, validation, visualization, investigation, and writing.
+
+\paragraph{Funding information}
+Funding agency and grant-number metadata were not supplied with this revision and must be confirmed by the author before submission.
+
+\paragraph{Competing interests}
+No competing interests were disclosed for this revision; the declaration must be confirmed by the author at submission.
+
+\paragraph{Code and data availability}
+The peer-review supplementary archive contains the analysis scripts, root-level runner, compatible and exact dependency files, raw long-format circuit ensembles, compressed arrays, JSON metadata, 931 lowest-mode/inclusive mode-frequency records, convergence diagnostics, vector PDF and 600-dpi PNG figures, the compiled manuscript, and a SHA-256 manifest. Running \texttt{python run\_all.py} from the archive root regenerates the numerical data and figures. The archive does not yet have a public persistent identifier. Before submission, the unchanged production package must be deposited in an institutional or public repository and its DOI inserted here.
+
+\paragraph{Supplementary material}
+Supplementary Item S1 is the accompanying REV10 reproducibility archive. It contains the protocol, code, data, environment specifications, figures, the canonical BibTeX database, and checksums described above. The repository link and DOI remain author-supplied submission metadata.
+
+\begin{appendix}
+\numberwithin{equation}{section}
+% =====================================================================
+\section{Hawking temperature via Bogoliubov coefficients}\label{app:bogo}
+% =====================================================================
+
+Expand the free scalar field in in-modes $\{u_i\}$ and out-modes $\{v_j\}$, with
+\begin{equation}\label{eq:bogoliubov-map}
+v_j=\sum_i\bigl(\alpha_{ji}u_i+\beta_{ji}u_i^{*}\bigr),
+\qquad
+\langle0_{\mathrm{in}}|N_j^{\mathrm{out}}|0_{\mathrm{in}}\rangle
+=\sum_i|\beta_{ji}|^2.
+\end{equation}
+The near-horizon exponential redshift yields a Planck spectrum \cite{hawking75,birrell82,wald94}
+\begin{equation}\label{eq:planck}
+\langle N_\omega\rangle=\frac{1}{e^{\hbar\omega/k_B T_H}-1},\qquad T_H=\frac{\hbar\kappa}{2\pi k_B c}.
+\end{equation}
+Treating this leading one-mode spectrum as an \emph{exactly} thermal, uncorrelated final state produces the information-loss problem. A unitary resolution requires fine-grained correlations not determined by this occupation number alone; controlled island calculations recover the Page-curve behavior summarized by \eqref{eq:island}.
+
+% =====================================================================
+\section{Page's average-subsystem entropy formula}\label{app:page}
+% =====================================================================
+
+For a Haar-random pure state on $\Hilb_A\otimes\Hilb_B$ with $d_A\le d_B$,
+\begin{equation}\label{eq:page_exact}
+\langle\Svn(\rdm_A)\rangle=\sum_{k=d_B+1}^{d_A d_B}\frac1k-\frac{d_A-1}{2d_B}\approx\ln d_A-\frac{d_A}{2d_B}\quad(1\ll d_A\le d_B),
+\end{equation}
+so a small subsystem is nearly maximally entangled. Identifying $A$ with the radiation and $B$ with the hole (and swapping roles after the Page time) yields the Page curve \cite{page93a,page93b,page13}.
+Page's 1993 article presented the exact finite-dimensional expression as a conjecture; the proof was supplied subsequently by Foong and Kanno \cite{foong94}. The black-hole interpretation additionally assumes the dimension bookkeeping and typicality model stated in Section~\ref{sec:prelim}; the formula alone is not a dynamical evaporation theorem.
+
+% =====================================================================
+\section{Proof of the no-hiding theorem}\label{app:nohide}
+% =====================================================================
+
+\emph{(Proof sketch, following \cite{braunstein07}.)} Write the fixed reduced state as $\sigma_S=\sum_kp_k\dyad{s_k}{s_k}$. Every output purification may be expressed as $\ket{\Psi(\psi)}=\sum_k\sqrt{p_k}\ket{s_k}_S\ket{A_k(\psi)}_A$. Linearity of the original isometry and preservation of inner products imply the existence of a single, $\psi$-independent local isometry $W_A$ satisfying $W_A\ket{A_k(\psi)}=\ket{\psi}_{A_1}\ket{k}_{A_2}$ on the image of the encoding. Applying $W_A$ yields Eq.~\eqref{eq:nohide}; the residual state on $S A_2$ is independent of $\ket{\psi}$. No additional weights $q_k$ occur.
+
+% =====================================================================
+\section{Correct entropy bookkeeping for a Bell pair split across a TFD}\label{app:tfd}
+% =====================================================================
+
+Let $\ket{\mathrm{TFD}}$ be pure across the left--right black-hole cut, with dimensionless entropies $S(\rho_L)=S(\rho_R)=\sBH$. Add a Bell pair $\ket{\Phi^+}_{AB}$ of local dimension $d$, with $A$ on the \emph{right} and $B$ on the \emph{left}. Since the TFD entanglement and the Bell entanglement are independent and $A,B$ lie on \emph{opposite} sides of the cut,
+\begin{equation}\label{eq:tfd_correct}
+S(\mathrm{BH}_R\cup A)=S(\mathrm{BH}_L\cup B)=\sBH+\ln d,
+\end{equation}
+with \emph{no} subtraction of $I(A\!:\!B)$. The na\"ive $\sBH+\ln d-I(A\!:\!B)$ miscounts: because $A$ groups with $\mathrm{BH}_R$ and $B$ with $\mathrm{BH}_L$, the mutual information $I(A\!:\!B)=2\ln d$ \emph{crosses} the cut and \emph{contributes} to the cross-side entanglement rather than reducing it. The equality $S(\mathrm{BH}_R\cup A)=S(\mathrm{BH}_L\cup B)$ is mere global purity and does not constitute a backup in the duplication sense (Section~\ref{sec:H2}).
+
+% =====================================================================
+\section{Reproducible protocol for greybody transmission}\label{app:greybody}
+% =====================================================================
+
+This appendix specifies the auditable computation used for Fig.~\ref{fig:greybody-repro}. For a Schwarzschild hole set $G=c=\hbar=k_B=1$ and $2M=1$, so
+\begin{equation}\label{eq:greybody-units}
+f(r)=1-\frac1r,\qquad r_*=r+\ln(r-1),\qquad r_H=1,\qquad A_H=4\pi r_H^2=4\pi .
+\end{equation}
+For integer spin $s\in\{0,1,2\}$ use only the Schwarzschild Regge--Wheeler problem
+\begin{equation}\label{eq:greybody-potential}
+\frac{\dd^2\psi}{\dd r_*^2}+\bigl[\omega^2-V_{s\ell}(r)\bigr]\psi=0,\qquad
+V_{s\ell}=f\left[\frac{\ell(\ell+1)}{r^2}+\frac{1-s^2}{r^3}\right],
+\end{equation}
+with the allowed lowest multipole for each field. For a massless Dirac field use one declared supersymmetric Chandrasekhar partner $V_\pm=W^2\pm\dd W/\dd r_*$, $W=\lambda\sqrt f/r$, $\lambda=j+\tfrac12$; the two partners must agree in transmission within the registered numerical tolerance \cite{chandrasekhar83}. These equations are not used for Kerr--Newman backgrounds.
+
+For each $(s,\ell,j,\omega)$, the production script starts at
+\begin{equation}\label{eq:boundary-criterion}
+x_-=-22,\qquad x_+=\max\!\left(100,\frac{80}{\omega}\right),
+\end{equation}
+records $|V(x_\pm)|/\omega^2$ as a boundary diagnostic, and then repeats the integration at $x_-=-28$ and $x_+=1.4\max(100,80/\omega)$. A small local potential ratio is not treated as an error bound by itself; acceptance is based on the observed change under this boundary extension. The inversion of $r_*=r+\ln(r-1)$ is evaluated pointwise with the Wright omega function, eliminating the uncontrolled interpolation grid used in the earlier code. Initialize the horizon-normalized solution by
+\begin{equation}\label{eq:horizon-bc}
+\psi(x_-)=e^{-i\omega x_-},\qquad \psi'(x_-)=-i\omega e^{-i\omega x_-},
+\end{equation}
+and integrate the complex first-order system with the DOP853 implementation distributed in SciPy \cite{virtanen20}. The registered maximum step is $h_{\max}=\pi/(8\omega)$, corresponding to at least 16 accepted step opportunities per asymptotic wavelength; every final mode is repeated with $h_{\max}/2$. The boundary comparison uses $(\mathrm{rtol},\mathrm{atol})=(10^{-9},10^{-11})$; the final extended-boundary solve uses $(10^{-11},10^{-13})$. Software versions, maximum steps, and function evaluations are recorded. At $x_+$ extract amplitudes directly from $\psi$ and $\psi'$:
+\begin{align}
+A_{\rm in}&=\frac12e^{i\omega x_+}\left(\psi+\frac{i}{\omega}\psi'\right)_{x_+},&
+A_{\rm out}&=\frac12e^{-i\omega x_+}\left(\psi-\frac{i}{\omega}\psi'\right)_{x_+},\label{eq:amplitude-extraction}\\
+\Gamma_{s\ell}(\omega)&=\frac1{|A_{\rm in}|^2},&
+\mathcal R_{s\ell}(\omega)&=\left|\frac{A_{\rm out}}{A_{\rm in}}\right|^2 .\label{eq:gamma-extraction}
+\end{align}
+The normalization in \eqref{eq:gamma-extraction} is valid because the asymptotic wavenumber is $\omega$ at both ends of this massless Schwarzschild problem.
+
+Every reported mode passes three declared checks. First, the numerically stable normalized flux balance requires
+\begin{equation}\label{eq:wronskian-check}
+\delta_W=|1-\Gamma_{s\ell}-\mathcal R_{s\ell}|\le\tau_W .
+\end{equation}
+with $\tau_W=2\times10^{-10}$. The raw subtraction $\bigl||A_{\rm in}|^2-|A_{\rm out}|^2-1\bigr|$ is also stored, but it is not used for acceptance because subtracting two quantities of order $1/\Gamma$ is ill-conditioned when $\Gamma\ll1$. Second, all positive transmissions are compared through the symmetric log ratio
+\begin{equation}\label{eq:gamma-log-change}
+\delta_{\log\Gamma}(\Gamma_1,\Gamma_2)
+=\left|\ln\!\frac{\Gamma_1}{\Gamma_2}\right|.
+\end{equation}
+Boundary extension requires $\delta_{\log\Gamma}\le5\times10^{-3}$; tolerance tightening and maximum-step halving each require $\delta_{\log\Gamma}\le5\times10^{-5}$. Unlike an ``absolute \emph{or} relative'' rule, this criterion remains informative for very small positive transmissions. The three changes are stored separately. For the Dirac mode, $V_+$ and $V_-$ must additionally satisfy $\delta_{\log\Gamma}\le6\times10^{-3}$. Third, the first three scalar nodes monitor the low-frequency absorption limit
+\begin{equation}\label{eq:scalar-low-frequency}
+\frac{\pi\Gamma_{00}(\omega)}{A_H\omega^2}\longrightarrow1
+\qquad(\omega M\to0),
+\end{equation}
+without imposing that scalar power law on the other spins \cite{page76a,page76b,page77c}. The production record contains $x_\pm$, both potential ratios, function-evaluation counts, registered maximum steps, $|A_{\rm in}|^2$, $|A_{\rm out}|^2$, $\Gamma$, both flux diagnostics, and the boundary, tolerance, step-halving, and Dirac-partner differences for every frequency.
+
+For the inclusive species calculation, define on the declared finite interval $[\omega_{\min},\omega_{\max}]$ the transmitted modal weights and their normalized marginal frequency density
+\begin{equation}\label{eq:inclusive-spectrum}
+\begin{aligned}
+w^\infty_{s\ell m}(\omega)
+&:=g_{s\ell m}
+\frac{\Gamma_{s\ell m}(\omega)}{
+\exp(\widetilde E_{\omega m}/T_H)-(-1)^{2s}},\\
+p_s^\infty(\omega)
+&=\frac{\sum_{\ell,m}w^\infty_{s\ell m}(\omega)}{Z_s},\\
+\int_{\omega_{\min}}^{\omega_{\max}}p_s^\infty(\omega)\,\dd\omega&=1.
+\end{aligned}
+\end{equation}
+where $g_{s\ell m}$ records any polarization or particle/antiparticle multiplicity not already enumerated and $\widetilde E_{\omega m}=\omega$ for Schwarzschild. If modal identity is required after drawing $\omega$, it is sampled from the explicit conditional distribution
+\begin{equation}\label{eq:conditional-mode-law}
+\pi_s(\ell,m\mid\omega)
+=\frac{w^\infty_{s\ell m}(\omega)}{\sum_{\ell',m'}w^\infty_{s\ell'm'}(\omega)}.
+\end{equation}
+This removes the undefined aggregate $\Gamma_s(\omega)$. For $J$ deterministic frequency representatives, set
+\begin{equation}\label{eq:quantile-schedule}
+\omega_j=(F_s^\infty)^{-1}\!\left(\frac{j-\tfrac12}{J}\right),\qquad
+F_s^\infty(\omega)=\int_{\omega_{\min}}^\omega p_s^\infty(u)\,\dd u.
+\end{equation}
+No factor $\Gamma(\omega_j)$ follows Eq.~\eqref{eq:quantile-schedule}: it has already entered $w^\infty$ exactly once. Two discretizations are released. The eight-node circuit schedule substitutes only the scalar $\Gamma_{00}$, uses the analytic $4\omega^2$ continuation below the first solved node $\omega=0.01$, interpolates the positive solved data with a shape-preserving log--log cubic \cite{fritsch84}, and bounds the omitted tail above $\omega=1.60$ using $\Gamma\le1$. It is a scalar event-conditioned bookkeeping schedule, not an inclusive rate or chronology. Independently, the H3 calculation evaluates Eq.~\eqref{eq:h3-inclusive-densities} with the complete declared mode sets of Section~\ref{sec:h3-inclusive}, one excluded sentinel per field, a common dense quadrature grid, and both boundary and thinned-grid recomputations. Kerr--Newman extensions require the spin-$s$ Teukolsky equation, flux-normalized coefficients, and separate treatment of $\widetilde E_{\omega m}<0$ as amplification via \eqref{eq:squeezer}. A negative absorption coefficient must never be inserted as a beam-splitter transmissivity.
+
+\end{appendix}
+
+% =====================================================================
+\bibliography{references.bib}
+
+\end{document}

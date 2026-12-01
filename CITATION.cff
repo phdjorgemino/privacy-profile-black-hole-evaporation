@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: "If you use this code or data, please cite the article and this archive."
+title: "Privacy Profile of Black-Hole Evaporation: reproduction archive"
+version: "1.0"
+date-released: "2026-12-01"
+license: MIT
+authors:
+  - family-names: "Miño Ayala"
+    given-names: "Jorge Fernando"
+    affiliation: "Facultad de Ingeniería de Sistemas, Escuela Politécnica Nacional"
+    orcid: "https://orcid.org/0009-0002-2191-9588"
+# doi: "10.5281/zenodo.XXXXXXX"                       # TODO: add Zenodo DOI
+keywords:
+  - black holes
+  - Hawking radiation
+  - quantum differential privacy
+  - decoupling
+  - greybody factors
+preferred-citation:
+  type: article
+  title: "Privacy Profile of Black-Hole Evaporation: Quantum Differential Privacy, Decoupling, and Species-Resolved Hawking Transport"
+  authors:
+    - family-names: "Miño Ayala"
+      given-names: "Jorge Fernando"
+      orcid: "https://orcid.org/0009-0002-2191-9588"
+  # journal: "Physical Review D"      # TODO: after acceptance
+  # identifiers: arXiv:XXXX.XXXXX     # TODO: after arXiv submission
+  year: 2026

@@ -1,0 +1,7 @@
+# Versions used to produce data/ in REV11 (Python 3.13.18).
+# greybody.npz, greybody_modes.csv and h3_inclusive.* were generated in REV10 with
+# numpy==2.3.5, scipy==1.17.0, matplotlib==3.10.8 and are reproduced unchanged.
+numpy==2.5.3
+scipy==1.18.1
+matplotlib==3.11.2
+stim==1.16.0

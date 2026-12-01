@@ -1,0 +1,48 @@
+{
+  "master_seed": 20261130,
+  "eps_list": [
+    0.0,
+    0.5,
+    1.0,
+    2.0
+  ],
+  "seesaw_starts": 8,
+  "seesaw_iters": 40,
+  "haar_sizes": {
+    "8": 40,
+    "10": 16,
+    "12": 6,
+    "14": 2
+  },
+  "clifford_sizes": {
+    "10": 12,
+    "12": 4
+  },
+  "depth_n": 12,
+  "depth_list": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    8,
+    10,
+    12,
+    16,
+    20,
+    24,
+    30,
+    36
+  ],
+  "depth_instances": 6,
+  "choi_max_dim": 256,
+  "epsd_max_dim": 1024,
+  "python": "3.13.18",
+  "numpy": "2.5.3",
+  "scipy": "1.18.1",
+  "runtime_s": 1216.898689031601,
+  "rows": 2070,
+  "checks": "per instance: delta(eps) >= 1-2(1+e^eps)eps_d; see-saw <= Choi certificate; see-saw == exact Bloch (m=1, n=8)",
+  "stim": "1.16.0"
+}

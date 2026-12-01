@@ -1,0 +1,910 @@
+\documentclass[aps,prd,reprint,onecolumn,superscriptaddress,nofootinbib,floatfix]{revtex4-2}
+
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{mathrsfs}
+\usepackage{bm}
+\usepackage{braket}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{csquotes}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[expansion=false]{microtype}
+\usepackage[colorlinks,linkcolor={red!50!black},citecolor={blue!50!black},urlcolor={blue!80!black}]{hyperref}
+\graphicspath{{figures/}}
+\setlength{\emergencystretch}{3em}
+
+% ====================== Operators and macros ======================
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\ext}{ext}
+\DeclareMathOperator*{\minext}{min\,ext}
+\DeclareMathOperator{\poly}{poly}
+\providecommand{\dd}{\,\mathrm{d}}
+\newcommand{\dyad}[2]{\ket{#1}\!\bra{#2}}
+\newcommand{\Hilb}{\mathcal{H}}
+\newcommand{\rdm}{\rho}
+\newcommand{\Svn}{S_{\mathrm{vN}}}
+\newcommand{\SBH}{S_{\mathrm{BH}}}
+\newcommand{\sBH}{s_{\mathrm{BH}}}
+\newcommand{\ellP}{\ell_{\mathrm{P}}}
+\newcommand{\Ah}{\mathcal{A}_{H}}
+\newcommand{\Aop}{\mathcal{A}_{\mathrm{op}}}
+\newcommand{\Hin}{\Hilb_{\mathrm{in}}}
+\newcommand{\Hout}{\Hilb_{\mathrm{out}}}
+\newcommand{\Hrad}{\Hilb_{R}}
+\newcommand{\Sgen}{S_{\mathrm{gen}}}
+
+% ====================== Theorem environments ======================
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+
+\hypersetup{pdftitle={Privacy Profile of Black-Hole Evaporation},pdfauthor={Jorge Fernando Mi\~no Ayala}}
+
+\begin{document}
+
+\title{Privacy Profile of Black-Hole Evaporation: Quantum Differential Privacy, Decoupling, and Species-Resolved Hawking Transport}
+
+\author{Jorge Fernando Mi\~no Ayala}
+\email{jorge.mino@epn.edu.ec}
+\affiliation{Facultad de Ingenier\'{\i}a de Sistemas, Escuela Polit\'ecnica Nacional, Quito, Ecuador}
+
+
+\begin{abstract}
+In the Hayden--Preskill model of an evaporating black hole, decoupling decides when the radiation reveals an infalling message. We turn this statement into a privacy parameter. The reduced map from the message to the collected radiation is treated as a release mechanism, and we compute its quantum differential-privacy profile $\delta_t(\varepsilon)$, the largest hockey-stick divergence between the radiation states produced by any two messages. For Haar-typical dynamics of a young black hole we prove that, with overwhelming probability, $\delta_t\le2^{-(b_t-r_t)/2}$ up to a correction set by the initial size of the hole, where $r_t$ and $b_t$ count radiated and remaining qubits; the bound holds for every pair of messages and does not grow with the message size. Past the Page point the profile collapses: $\delta_t(\varepsilon)\ge1-2(1+e^{\varepsilon})\epsilon_{\rm d}$, with $\epsilon_{\rm d}$ the decoupling error of the remaining hole, so an average guarantee at fixed $\delta$ requires the privacy-loss parameter to grow by $\ln2$ nats per radiated qubit. Exact profiles for up to $14$ qubits follow the predicted $2^{-(b_t-r_t)/2}$ scaling. Random Clifford dynamics, by contrast, leak all or nothing, and $12$-qubit brickwork circuits approach the Haar profile only after about $20$ layers. After the Page time protection can only be computational, and it fails for dynamics of polynomial complexity: a one-round Yoshida--Kitaev decoder distinguishes orthogonal messages with median advantage $0.987$ once four qubits are collected. We contrast this with the carrier. From converged Schwarzschild greybody factors for massless scalar, Weyl, photon and graviton fields, whose integrated powers reproduce Page's values within $0.21\%$, a single detected quantum identifies its species with Bayes error between $0.06$ and $0.32$, and a few tens of quanta suffice for $1\%$ error. Evaporation thus hides the content of a message but not the field that carries it. All statements are conditional on an assumed global isometry and do not derive unitarity of four-dimensional evaporation.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+Hawking's prediction of approximately thermal emission \cite{hawking75} and his argument that this radiation erases all correlation with the collapsing state \cite{hawking76} placed semiclassical gravity in conflict with quantum unitarity. Half a century later the conflict is constructively controlled in important models \cite{penington20,aemm19,ammz20,ahmst21}, but the language used to describe \emph{where} the information is, and \emph{who} can access it, remains largely qualitative \cite{mathur09,raju22}.
+
+A cryptographic reading of evaporation has a long history. Entangled black holes have been described as ciphers \cite{braunstein13cipher}, decoding the radiation is conditionally hard \cite{harlow13}, radiation decoding has been related to quantum cryptographic primitives \cite{brakerski23}, and holographic work has examined pseudorandom dynamics, non-isometric codes and entanglement spoofing \cite{engelhardtLiu24,akers24,cryptocensorship25,spoofing26}. The \emph{privacy} side is missing. Words such as ``hiding'' or ``anonymization'' are used, but no privacy parameter has been computed for the evaporation channel.
+
+This paper computes one. Quantum differential privacy \cite{zhouying17,hirche23} bounds how much any measurement on a channel output can reveal about which of two inputs was used. We apply it to the reduced map from an infalling message to the collected Hawking radiation and obtain four results.
+
+First, for Haar-typical evaporation of a young black hole, the radiation is $(0,\delta_t)$-private for all pairs of messages, with $\delta_t\lesssim2^{-(b_t-r_t)/2}$ with overwhelming probability and no dependence on the message size (Theorem~\ref{thm:privacy-whp}). Second, after the Page time the full profile $\delta_t(\varepsilon)$ collapses to one for every finite $\varepsilon$ (Proposition~\ref{prop:postpage}). Third, exact numerics for up to $14$ qubits confirm the exponent of the pre-Page bound, show that random Clifford dynamics are either perfectly private or not private at all, and find that brickwork circuits on $12$ qubits reach the Haar profile at a depth of about $20$ layers. The same numerics show that the efficient Yoshida--Kitaev decoder \cite{yoshidaKitaev17} realizes the post-Page loss of privacy with three applications of the conjugated dynamics. Protection after the Page time therefore requires hardness assumptions of the Harlow--Hayden and Brakerski type \cite{harlow13,brakerski23}, which polynomial-complexity dynamics do not satisfy. Fourth, using converged greybody factors for four massless fields, we give the species label of a detected quantum its own classical privacy profile. The label is not private: the carrier of the information is identifiable even when the content is not.
+
+We do not claim a microscopic encoding mechanism, cryptographic hardness for a fixed astrophysical black hole, or a derivation of unitarity. Every result is conditional on a stated isometry and, where indicated, on Haar typicality. Results quoted from the literature are labelled as such.
+
+Section~\ref{sec:setting} states the isometric model and the reduced channel. Section~\ref{sec:privacy} defines the privacy profile, proves the bounds, and reports the numerics. Section~\ref{sec:computational} treats computational accessibility after the Page time, and Sec.~\ref{sec:transport} the species-resolved transport. Section~\ref{sec:islands} comments on island calculations, and Secs.~\ref{sec:discussion} and \ref{sec:conclusions} discuss scope and open problems. The appendices collect standard derivations, the entanglement-assisted recovery argument, and the numerical protocols.
+
+\section{Isometric evaporation and the reduced channel}\label{sec:setting}
+
+\subsection{Fine-grained entropy and the Page curve}
+
+For a closed system with Hilbert space $\Hilb$, unitarity reads $\ket{\psi(t)}=U(t)\ket{\psi(0)}$ with $U^\dagger U=\mathbb{1}$, and its content is reconstructibility. For a pure global state and a bipartition $\Hilb=\Hilb_A\otimes\Hilb_B$,
+\begin{equation}\label{eq:vn}
+\rdm_A=\Tr_B\,\rdm,\qquad \Svn(\rdm_A)=-\Tr\!\left(\rdm_A\ln\rdm_A\right)=\Svn(\rdm_B),
+\end{equation}
+with natural logarithms throughout, so that entropies are in nats. A Schwarzschild hole radiates at the Hawking temperature and carries the Bekenstein--Hawking entropy,
+\begin{equation}\label{eq:THSBH}
+T_H=\frac{\hbar c^3}{8\pi G M k_B},\qquad
+\SBH=k_B\sBH,\qquad
+\sBH=\frac{c^3 A}{4G\hbar}=\frac{A}{4\ellP^2},
+\end{equation}
+where $A=16\pi G^2M^2/c^4$ and $\ellP^2=G\hbar/c^3$. Only the dimensionless $\sBH$ may be added to von Neumann entropies. A microscopic derivation of $e^{\sBH}$ is known only in special settings, such as the supersymmetric holes of Strominger and Vafa \cite{strominger96}. For a Haar-random pure state with $d_A\le d_B$, Page's average entropy \cite{page93a,foong94} is
+\begin{equation}\label{eq:pageavg}
+\langle\Svn(\rdm_A)\rangle\approx\ln d_A-\frac{d_A}{2d_B}.
+\end{equation}
+Under unitary evaporation to a pure final state with no long-lived remnant, and assuming typicality, the fine-grained radiation entropy therefore rises and then returns to zero. The turnover is a consequence of unitarity, complete evaporation and the statistical model together, not of unitarity alone \cite{page13,chen15}; $t_{\rm Page}=O(t_{\rm evap})$ is insensitive to these details, while $t_{\rm Page}\approx t_{\rm evap}/2$ depends on how luminosity and entropy flux vary \cite{page13}.
+
+\subsection{Conservation as a premise}
+
+\begin{theorem}[Conservation of fine-grained information]\label{thm:conservation}
+If $\rho(t)=U(t)\rho(0)U(t)^\dagger$ with $U^\dagger U=\mathbb 1$, the spectrum of $\rho$ is invariant, and so is every R\'enyi entropy $S_\alpha(\rho)=(1-\alpha)^{-1}\ln\Tr\rho^\alpha$, $\alpha>0$, including $\Svn$:
+\begin{equation}\label{eq:conservation}
+\frac{\dd\,\Svn(\rho)}{\dd t}=0,\qquad \rho(0)\ \text{pure}\ \Longrightarrow\ \Svn\big(\rho(t)\big)=0 .
+\end{equation}
+\end{theorem}
+
+Theorem~\ref{thm:conservation} is conditional on unitary evolution and is not evidence that black-hole evaporation obeys one. Purity of the output is also not a conservation criterion by itself: the reset channel
+\begin{equation}\label{eq:reset}
+\mathcal R(\rho)=\ket{0}\!\bra{0}\,\Tr\rho
+\end{equation}
+maps pure inputs to pure outputs while erasing all dependence on the input. The operational content of conservation is preservation of distinguishability,
+\begin{equation}\label{eq:distinguishability-conservation}
+\tfrac12\big\|V\rho V^\dagger-V\sigma V^\dagger\big\|_1=\tfrac12\|\rho-\sigma\|_1,\qquad V^\dagger V=\mathbb I,
+\end{equation}
+for all admissible $\rho,\sigma$. The privacy profile of Sec.~\ref{sec:privacy} measures how much of this distinguishability survives in the part of the output that an exterior observer collects.
+
+Three lines of argument bear on whether the premise holds for black holes, and they are not on the same footing. The no-hiding theorem \cite{braunstein07} (Appendix~\ref{app:recovery}) and the Page turn \cite{page93a,page93b,page13} are consistency conditions: they presuppose unitarity and constrain its form. The island formula of Sec.~\ref{sec:islands} reproduces the Page turn from semiclassical gravity without assuming exterior unitarity as an input \cite{penington20,aemm19,ammz20,ahmst21}, and in AdS/CFT the premise is inherited from the boundary theory \cite{maldacena98,banks84}. Only this third line is evidence, and it remains conditional on the holographic setting and on the open questions of Sec.~\ref{sec:islands}.
+
+\subsection{Global isometry and reduced channel}
+
+Let $\Hin$ be the infalling-message space, $\Hilb_{B_0}$ the initial effective black-hole code subspace, $\Hilb_{B_t}$ the remaining hole and $\Hilb_{R_t}$ the collected radiation. At finite time we model evaporation by an isometry
+\begin{equation}\label{eq:Uglobal}
+V_t:\Hin\otimes\Hilb_{B_0}\longrightarrow\Hilb_{R_t}\otimes\Hilb_{B_t},
+\qquad V_t^\dagger V_t=\mathbb I .
+\end{equation}
+It becomes a unitary $S$-matrix only after complete evaporation and only if no remnant or baby-universe sector remains. For a reference $Q$,
+\begin{equation}\label{eq:reference-evolution}
+\rho_{Q R_t B_t}=(\operatorname{id}_Q\otimes V_t)\,\rho_{Q M B_0}\,(\operatorname{id}_Q\otimes V_t^\dagger),
+\end{equation}
+and the isometry preserves distinguishability globally. The exterior observer accesses the reduced channel
+\begin{equation}\label{eq:reduced}
+\mathcal E_t(\rho_M)=\Tr_{B_t}\!\left[V_t(\rho_M\otimes\rho_{B_0})V_t^\dagger\right].
+\end{equation}
+All loss of distinguishability visible in $\mathcal E_t$ is induced by the discarded subsystem. The split into $R_t$ and $B_t$ is an effective code-subspace assumption, not an exact local factorization of the gravitational Hilbert space; non-isometric codes show that the map from an effective interior description to fundamental degrees of freedom need not be isometric at late times \cite{akers24,dewolfe23}. This does not imply non-unitarity of the fundamental theory, but it requires keeping fundamental evolution distinct from effective interior encoding. For the same reason a reduced channel that raises the entropy of a globally pure state should not be credited to the isometry itself.
+
+\section{The privacy profile of evaporation}\label{sec:privacy}
+
+This section turns the phrase ``the black hole hides the message'' into a statement with quantifiers. We regard the reduced evaporation map as a \emph{release mechanism}. A sender chooses a message state, the black hole processes it, and an adversary receives the radiation.
+
+\subsection{Quantum differential privacy}
+
+\begin{definition}[Quantum differential privacy \cite{zhouying17,hirche23}]\label{def:qdp}
+Let $\mathcal N:\mathcal B(\Hilb_M)\to\mathcal B(\Hilb_R)$ be a quantum channel, $\sim$ a symmetric relation on input states, $\varepsilon\ge0$ and $\delta\in[0,1]$. The channel is $(\varepsilon,\delta)$-differentially private with respect to $\sim$ if
+\begin{equation}\label{eq:qdp}
+\Tr\!\big[\Lambda\,\mathcal N(\rho)\big]\le e^{\varepsilon}\,\Tr\!\big[\Lambda\,\mathcal N(\sigma)\big]+\delta
+\qquad\text{for all } 0\le\Lambda\le\mathbb I_R \text{ and all } \rho\sim\sigma .
+\end{equation}
+Equivalently, $E_{e^\varepsilon}\big(\mathcal N(\rho)\,\|\,\mathcal N(\sigma)\big)\le\delta$, where
+$E_\gamma(\rho\|\sigma)=\Tr(\rho-\gamma\sigma)_+=\max_{0\le\Lambda\le\mathbb I}\Tr[\Lambda(\rho-\gamma\sigma)]$ is the hockey-stick divergence \cite{hirche23}.
+\end{definition}
+
+For $\varepsilon=0$ we have $E_1(\rho\|\sigma)=\tfrac12\|\rho-\sigma\|_1$, and $(0,\delta)$-privacy says that no measurement on the output distinguishes the two inputs with advantage larger than $\delta$ \cite{helstrom76}. The relation $\sim$ encodes what is protected. We take the strongest choice, $\rho\sim\sigma$ for \emph{all} message states, so that privacy protects the entire message rather than a single record.
+
+\begin{definition}[Privacy profile]\label{def:profile}
+For the reduced evaporation channel $\mathcal E_t$ of Eq.~\eqref{eq:reduced}, the privacy profile is the function
+\begin{equation}\label{eq:profile}
+\delta_t(\varepsilon)=\sup_{\rho,\sigma}E_{e^{\varepsilon}}\!\big(\mathcal E_t(\rho)\,\|\,\mathcal E_t(\sigma)\big),
+\end{equation}
+the smallest $\delta$ for which $\mathcal E_t$ is $(\varepsilon,\delta)$-private at time $t$. We write $\delta_t\equiv\delta_t(0)$.
+\end{definition}
+
+The profile is a property of the channel alone. It needs no choice of measurement, decoder or adversary strategy, and the data-processing inequality for $E_\gamma$ makes it monotone under any post-processing of the radiation \cite{hirche23}. It therefore bounds every attack, including attacks with unbounded computational power. Since $E_\gamma$ is nonincreasing in $\gamma$, $\delta_t(\varepsilon)\le\delta_t$ for every $\varepsilon\ge0$.
+
+At $\varepsilon=0$ and with the all-pairs relation, $\delta_t$ is the trace-distance diameter of the image of $\mathcal E_t$. A channel with small $\delta_t$ is then an approximately private quantum channel, or randomizing map, in the sense of Refs.~\cite{ambainis00,hayden04random}, and the decoupling estimates of Hayden and Preskill \cite{hayden07} already imply that young black holes have this property on average. Two things are new below. Theorem~\ref{thm:privacy-whp} gives a bound that holds with overwhelming probability, simultaneously for all messages, and does not degrade with the message size. Proposition~\ref{prop:postpage} uses the full profile $\delta_t(\varepsilon)$ to show that after the Page time no finite privacy-loss parameter $\varepsilon$ protects the message. The second statement has no analogue in terms of trace distance alone.
+
+\subsection{Decoupling bounds before the Page time}
+
+We adopt the Hayden--Preskill model of a \emph{young} black hole \cite{hayden07}. An $m$-qubit message $M$ ($d_M=2^m$) falls into a black hole $B_0$ prepared in a fixed pure state. The joint system evolves by a unitary $U$ on $MB_0$ and then splits into the radiation $R_t$ ($r_t$ qubits) and the remaining hole $B_t$ ($b_t$ qubits). We write
+\begin{equation}\label{eq:dims}
+D\equiv d_Md_{B_0}=d_{R_t}d_{B_t},\qquad m+b_0=r_t+b_t ,
+\end{equation}
+with $b_0=\log_2 d_{B_0}$. The Page point of this model is $r_t=b_t$.
+
+\begin{lemma}[Average purity \cite{hayden07,abeyesinghe09}]\label{lem:purity}
+Let $\psi_{QA}$ be a state, let $U$ be drawn from a unitary 2-design on $A$, and let $A=XY$ after the evolution. Then
+\begin{equation}\label{eq:purity}
+\mathbb E_U\Tr\rho_{QX}^2=c_X\Tr\psi_Q^2+c_Y\Tr\psi_{QA}^2,
+\qquad
+c_X=\frac{d_X(d_Y^2-1)}{D^2-1}\le\frac1{d_X},\quad
+c_Y=\frac{d_Y(d_X^2-1)}{D^2-1}\le\frac1{d_Y},
+\end{equation}
+with $D=d_Xd_Y$.
+\end{lemma}
+
+\begin{proof}
+$\Tr\rho_{QX}^2=\Tr[(\psi_{QA}^{\otimes2})(F_Q\otimes U^{\dagger\otimes2}(F_X\otimes\mathbb I_{YY})U^{\otimes2})]$, where $F$ denotes the swap. The 2-design average of $U^{\dagger\otimes2}XU^{\otimes2}$ equals its Haar average, $[(\Tr X-\Tr(F_AX)/D)\,\mathbb I+(\Tr(F_AX)-\Tr X/D)\,F_A]/(D^2-1)$. With $X=F_X\otimes\mathbb I_{YY}$ one has $\Tr X=d_Xd_Y^2$ and $\Tr(F_AX)=d_X^2d_Y$, which gives Eq.~\eqref{eq:purity}. The two inequalities reduce to $d_X^2\ge1$ and $d_Y^2\ge1$.
+\end{proof}
+
+\begin{proposition}[Average privacy for 2-designs]\label{prop:privacy}
+If $U$ is drawn from any exact unitary 2-design on $MB_0$, in particular from the Haar measure, then
+\begin{equation}\label{eq:privacy-bound}
+\mathbb E_U\,\delta_t\;\le\;2\,d_M\sqrt{\frac{d_M\,d_{R_t}}{d_{B_t}}}
+\;=\;2^{\,1+(3m+r_t-b_t)/2}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Let $Q$ be a reference maximally entangled with $M$ and let $\rho_{QR_t}$ be the joint state after evolution. Lemma~\ref{lem:purity} with $X=R_t$, $Y=B_t$, $\Tr\psi_Q^2=d_M^{-1}$ and $\Tr\psi_{QA}^2=1$ gives $\mathbb E_U\Tr\rho_{QR_t}^2\le(d_Md_{R_t})^{-1}+d_{B_t}^{-1}$. For any state, $\|\rho_{QR_t}-\tau_Q\otimes\tau_{R_t}\|_2^2=\Tr\rho_{QR_t}^2-(d_Md_{R_t})^{-1}$, with $\tau=\mathbb I/d$. The inequality $\|X\|_1\le\sqrt{d_Md_{R_t}}\,\|X\|_2$ and Jensen's inequality give
+$\mathbb E_U\|\rho_{QR_t}-\tau_Q\otimes\tau_{R_t}\|_1\le\sqrt{d_Md_{R_t}/d_{B_t}}$.
+The triangle inequality and contractivity of the trace norm under $\Tr_Q$ give $\|\rho_{QR_t}-\tau_Q\otimes\rho_{R_t}\|_1\le2\|\rho_{QR_t}-\tau_Q\otimes\tau_{R_t}\|_1$. For a pure input $\psi$, $\mathcal E_t(\psi)-\rho_{R_t}=d_M\Tr_Q[(\psi^{T}\otimes\mathbb I)(\rho_{QR_t}-\tau_Q\otimes\rho_{R_t})]$, and $X\mapsto\Tr_Q[(\psi^T\otimes\mathbb I)X]$ is completely positive and trace nonincreasing, so $\|\mathcal E_t(\psi)-\rho_{R_t}\|_1\le d_M\|\rho_{QR_t}-\tau_Q\otimes\rho_{R_t}\|_1$. This bound is uniform in $\psi$. The triangle inequality applied to any pair $\psi,\phi$ then bounds $\delta_t$ for each $U$, and averaging gives Eq.~\eqref{eq:privacy-bound}. Joint convexity of the trace distance extends the supremum to mixed inputs.
+\end{proof}
+
+Only second moments of $U$ enter, so Proposition~\ref{prop:privacy} holds verbatim for exact unitary 2-designs, such as the Clifford group on qubits, and up to an additive error for approximate 2-designs generated by local random circuits \cite{bhh16}. The price is the prefactor $d_M^{3/2}$, inherited from the conversion between the Choi state and arbitrary inputs. It makes the right-hand side of Eq.~\eqref{eq:privacy-bound} exceed one unless $b_t-r_t>3m+2$. The exact numerics of Sec.~\ref{sec:privacy-numerics} (Fig.~\ref{fig:privacy-profile}) show that the measured $\delta_t$ follows $2^{-(b_t-r_t)/2}$ rather than $d_M^{3/2}2^{-(b_t-r_t)/2}$. For Haar dynamics the prefactor can be removed.
+
+\begin{theorem}[Uniform privacy with high probability]\label{thm:privacy-whp}
+Let $U$ be Haar distributed on $MB_0$. For every $\nu\in(0,1]$,
+\begin{equation}\label{eq:privacy-whp}
+\Pr_U\!\left[\delta_t>\sqrt{\frac{d_{R_t}}{d_{B_t}}}+2\nu\right]
+\le2\exp\!\left(2d_M\ln\frac5\nu-\frac{D\,\nu^2}{18\pi^3\ln2}\right).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Fix a unit vector $\psi\in\Hilb_M$. The vector $\Psi_U=U(\psi\otimes\ket0_{B_0})$ is uniformly distributed on the unit sphere of $\mathbb C^{D}\cong\mathbb R^{2D}$. Define $f_\psi(U)=\|\mathcal E_t(\psi)-\tau_{R_t}\|_1=\|\Tr_{B_t}\Psi_U-\tau_{R_t}\|_1$.
+
+\emph{Mean.} The average purity of a uniformly random pure state on $R_tB_t$ is $\mathbb E\Tr\rho_{R_t}^2=(d_{R_t}+d_{B_t})/(D+1)\le d_{R_t}^{-1}+d_{B_t}^{-1}$ \cite{lubkin78,page93a}. As in the proof of Proposition~\ref{prop:privacy}, this gives $\mathbb E f_\psi\le\sqrt{d_{R_t}/d_{B_t}}$.
+
+\emph{Concentration.} For unit vectors, $\|\dyad{a}{a}-\dyad{b}{b}\|_1\le2\|a-b\|_2$. Since the partial trace contracts the trace norm, $f_\psi$ is $2$-Lipschitz in $\Psi_U$ with respect to the Euclidean norm. L\'evy's lemma on $S^{2D-1}$, in the form of Ref.~\cite{hayden06generic} (Lemma~III.1, constant $C_1=(9\pi^3\ln2)^{-1}$), gives
+$\Pr[f_\psi\ge\mathbb Ef_\psi+\alpha]\le2\exp[-D\alpha^2/(18\pi^3\ln2)]$.
+
+\emph{Net.} Let $\mathcal N$ be an $\eta$-net of the unit sphere of $\Hilb_M$ in the Euclidean norm, with $|\mathcal N|\le(1+2/\eta)^{2d_M}$ \cite{vershynin18}. If $\|\psi-\psi'\|_2\le\eta$, then $|f_\psi-f_{\psi'}|\le\|\mathcal E_t(\psi-\psi')\|_1\le2\eta=\nu$, where $\psi$ also denotes the projector. Take $\eta=\nu/2$, so that $|\mathcal N|\le(5/\nu)^{2d_M}$, and apply the union bound with $\alpha=\nu$. Outside an event of probability at most the right-hand side of Eq.~\eqref{eq:privacy-whp}, every pure input satisfies $f_\psi\le\sqrt{d_{R_t}/d_{B_t}}+2\nu$.
+
+\emph{Conclusion.} For pure $\psi,\phi$, $\tfrac12\|\mathcal E_t(\psi)-\mathcal E_t(\phi)\|_1\le\tfrac12(f_\psi+f_\phi)$. Joint convexity extends the bound to mixed inputs.
+\end{proof}
+
+The entropy of the net grows like $d_M$, while the concentration exponent grows like $D=d_Md_{B_0}$. The message size therefore cancels. Choosing $\nu^2=36\pi^3\ln2\,[\ln(5d_{B_0})+\xi/(2d_M)]/d_{B_0}$ in Eq.~\eqref{eq:privacy-whp} gives the following statement.
+
+\begin{corollary}\label{cor:privacy-scaling}
+With probability at least $1-2e^{-\xi}$ over Haar $U$, provided the chosen $\nu\le1$,
+\begin{equation}\label{eq:privacy-scaling}
+\delta_t\;\le\;2^{-(b_t-r_t)/2}+2\left[\frac{36\pi^3\ln2\,\big(\ln(5d_{B_0})+\xi/(2d_M)\big)}{d_{B_0}}\right]^{1/2}.
+\end{equation}
+The first term depends only on the distance to the Page point. The second depends on the initial size of the hole and decreases as the message grows.
+\end{corollary}
+
+Equation~\eqref{eq:privacy-scaling} replaces the condition $b_t-r_t>3m+2$ of Proposition~\ref{prop:privacy} by $b_t-r_t\gg1$ together with $b_0\gg1$. Since the bound does not depend on $m$, it applies unchanged to $k$ messages that fall in together and are processed by the same $U$: replacing $m$ by $km$ costs nothing. The generic group-privacy argument would instead give a parameter $k\delta_t$ \cite{dwork14}. Messages that fall in at different times, with emission in between, are not covered by this argument. The numerical constant $36\pi^3\ln2\approx774$ comes from L\'evy's lemma and is not optimized. At $b_0=20$ the second term of Eq.~\eqref{eq:privacy-scaling} is still about $0.2$, whereas for a solar-mass black hole, with $b_0\sim10^{77}$, it is negligible. The statement is about Haar-typical $U$. It does not say which unitaries are typical, and it assumes the isometry of Eq.~\eqref{eq:Uglobal} with a pure initial state of $B_0$.
+
+
+
+\subsection{Loss of privacy after the Page time}\label{sec:postpage}
+
+The complementary statement uses the same lemma with the roles of $R_t$ and $B_t$ exchanged. When the remaining hole decouples from the reference, the radiation contains the message, and the profile approaches one for every finite $\varepsilon$.
+
+\begin{proposition}[Collapse of the privacy profile]\label{prop:postpage}
+In the young-black-hole model with $m\ge1$, let $\epsilon_{\rm d}(U)=\|\rho_{QB_t}-\tau_Q\otimes\rho_{B_t}\|_1$. For every $U$ and every $\varepsilon\ge0$,
+\begin{equation}\label{eq:postpage}
+\delta_t(\varepsilon)\;\ge\;1-2\big(1+e^{\varepsilon}\big)\,\epsilon_{\rm d}(U).
+\end{equation}
+If $U$ is drawn from a unitary 2-design, then $\mathbb E_U\epsilon_{\rm d}\le2\sqrt{d_Md_{B_t}/d_{R_t}}=2^{1+(m+b_t-r_t)/2}$, and hence
+\begin{equation}\label{eq:postpage-avg}
+\mathbb E_U\,\delta_t(\varepsilon)\;\ge\;1-\big(1+e^{\varepsilon}\big)\,2^{\,2+(m+b_t-r_t)/2}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+\emph{Average.} Lemma~\ref{lem:purity} with $X=B_t$ and $Y=R_t$ gives $\mathbb E_U\Tr\rho_{QB_t}^2\le(d_Md_{B_t})^{-1}+d_{R_t}^{-1}$. The steps of the proof of Proposition~\ref{prop:privacy} then give $\mathbb E_U\|\rho_{QB_t}-\tau_Q\otimes\tau_{B_t}\|_1\le\sqrt{d_Md_{B_t}/d_{R_t}}$ and the stated bound on $\mathbb E_U\epsilon_{\rm d}$.
+
+\emph{Decoder.} By the Fuchs--van de Graaf inequality \cite{fuchs99}, $F(\rho_{QB_t},\tau_Q\otimes\rho_{B_t})\ge(1-\epsilon_{\rm d}/2)^2\ge1-\epsilon_{\rm d}$, with $F(\rho,\sigma)=(\Tr|\sqrt\rho\sqrt\sigma|)^2$. The global state on $QR_tB_t$ purifies $\rho_{QB_t}$, and $\Phi_{QM}\otimes\varphi_{B_tR'}$ purifies $\tau_Q\otimes\rho_{B_t}$. Uhlmann's theorem \cite{uhlmann76} and monotonicity of the fidelity under $\Tr_{B_tR'}$ give a channel $\mathcal D:\mathcal B(\Hilb_{R_t})\to\mathcal B(\Hilb_M)$ with
+$F_{\rm e}\equiv\bra{\Phi}(\mathrm{id}_Q\otimes\mathcal D\circ\mathcal E_t)(\Phi_{QM})\ket{\Phi}\ge1-\epsilon_{\rm d}$.
+
+\emph{Two well-decoded messages.} Since $\Phi_{QM}\le\sum_i\dyad{ii}{ii}$, we have $F_{\rm e}\le d_M^{-1}\sum_ip_i$ with $p_i=\bra i\mathcal D\circ\mathcal E_t(\dyad ii)\ket i$. If $p_j$ is the second largest of the $p_i$, then $d_M(1-\epsilon_{\rm d})\le1+(d_M-1)p_j$, so $p_j\ge1-2\epsilon_{\rm d}$ for $d_M\ge2$. Hence there are $i\ne j$ with $p_i,p_j\ge1-2\epsilon_{\rm d}$.
+
+\emph{Test.} Let $\Lambda=\mathcal D^\dagger(\dyad ii)$, which satisfies $0\le\Lambda\le\mathbb I$. Then $\Tr[\Lambda\mathcal E_t(\dyad ii)]=p_i\ge1-2\epsilon_{\rm d}$ and $\Tr[\Lambda\mathcal E_t(\dyad jj)]\le1-p_j\le2\epsilon_{\rm d}$. Therefore $E_{e^\varepsilon}(\mathcal E_t(\dyad ii)\|\mathcal E_t(\dyad jj))\ge1-2\epsilon_{\rm d}-2e^{\varepsilon}\epsilon_{\rm d}$.
+\end{proof}
+
+Read as a statement about $\varepsilon$, Eq.~\eqref{eq:postpage-avg} says that an average guarantee with $\delta=1/2$ requires
+\begin{equation}\label{eq:eps-growth}
+\varepsilon\;\ge\;\ln\!\big(2^{(r_t-b_t-m)/2-3}-1\big),
+\end{equation}
+so the privacy-loss parameter must grow by $(\ln2)/2$ nats per unit of $r_t-b_t$. Since $r_t+b_t$ is fixed, one radiated qubit raises $r_t-b_t$ by two, and the required $\varepsilon$ grows by $\ln2$ nats per radiated qubit beyond the Page point. Theorem~\ref{thm:privacy-whp} and Proposition~\ref{prop:postpage} together locate the transition. Privacy holds when $b_t-r_t\gg1$ and is lost once $r_t-b_t$ exceeds $m$ by a few qubits, so the crossover has width of order $m$ around $r_t=b_t$.
+
+For an \emph{old} black hole, whose initial state is maximally entangled with early radiation $E$ held by the adversary, the same argument applies to the channel $\psi\mapsto\rho_{R_tE}$. Now $\Tr\psi_{QA}^2=d_{B_0}^{-1}$ in Lemma~\ref{lem:purity}, which gives $\mathbb E_U\epsilon_{\rm d}\le2d_M/d_{R_t}$ and
+\begin{equation}\label{eq:postpage-old}
+\mathbb E_U\,\delta^{(R_tE)}_t(\varepsilon)\;\ge\;1-\big(1+e^{\varepsilon}\big)\,2^{\,2-(r_t-m)} .
+\end{equation}
+This is the Hayden--Preskill statement \cite{hayden07} written as a privacy profile. It is linear in the decoupling error, rather than in its square root as a purified-distance argument would give.
+
+\subsection{Statistical-to-computational transition}
+
+Proposition~\ref{prop:postpage} concerns an adversary with unbounded resources. A bounded adversary may still fail to exploit the information, but only if decoding is hard. Hardness is a property of the dynamics, not of the Page transition itself. If $U$ is implemented by a known circuit of size $C$, the Yoshida--Kitaev decoder recovers the message from $R_tE$ of an old black hole with cost $O(d_MC)$ \cite{yoshidaKitaev17}, and the probabilistic Yoshida--Yao protocol is efficient under the same conditions \cite{yoshidaYao19}; Sec.~\ref{sec:decoders} evaluates both. For scrambling of polynomial complexity and a message of $O(\log\lambda)$ qubits, the post-Page channel is therefore not private even against efficient adversaries.
+
+Computational protection requires dynamics for which decoding is hard. Harlow and Hayden constructed a promised family of instances for which efficient decoding would imply $\mathrm{SZK}\subseteq\mathrm{BQP}$ (Theorem~\ref{thm:hh}), and Brakerski showed that hardness of black-hole radiation decoding is existentially equivalent to the existence of quantum cryptographic primitives such as commitments \cite{brakerski23}. The appropriate notion in this regime is a computational privacy profile, in which Eq.~\eqref{eq:qdp} is required only for measurements $\Lambda$ implementable by circuits of size polynomial in a security parameter. We do not prove that any physical evaporation map has a small computational profile after the Page time. The precise target is stated as Conjecture~\ref{conj:efi}.
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Regime & Protection & Source \\
+\midrule
+$b_t-r_t\gg1$ & information-theoretic, $\delta_t\to0$ & Theorem~\ref{thm:privacy-whp} \\
+$r_t-b_t>m+O(1)$, known efficient $U$ & none & Prop.~\ref{prop:postpage}; Sec.~\ref{sec:decoders} \\
+$r_t-b_t>m+O(1)$, decoding hard & at most computational & Theorem~\ref{thm:hh}; Ref.~\cite{brakerski23} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Exact profiles of finite channels}\label{sec:privacy-numerics}
+
+Theorem~\ref{thm:privacy-whp} and Proposition~\ref{prop:postpage} are asymptotic in the dimensions and say nothing about prefactors. We therefore computed $\delta_t(\varepsilon)$ for explicit channels with $n=m+b_0$ qubits, the hole starting in a pure state and the radiation formed by the last $r_t$ output qubits. For Haar isometries we used $n=8,10,12,14$ with $40$, $16$, $6$ and $2$ instances, messages of $m=1,2,3$ qubits ($m=3$ only for $n\le10$, $n=14$ only for $m=1$), and every cut $1\le r_t\le n-1$. Each value is a certified lower bound obtained by alternating optimization over pairs of pure inputs and tests; Appendix~\ref{app:numerics} gives the method and the three checks applied to each instance. All $2070$ instance--cut pairs passed them.
+
+Figure~\ref{fig:privacy-profile} shows $\delta_t(0)$ against $r_t-b_t$. Before the Page point the data follow the exponent of Theorem~\ref{thm:privacy-whp}. A least-squares fit of $\log_2\delta_t$ over $r_t-b_t\le-4$ gives slopes $0.47$ ($n=14$) and $0.46$ ($n=12$) for $m=1$, against the predicted $1/2$, and for $n=14$ the ratio $\delta_t/2^{-(b_t-r_t)/2}$ lies between $0.63$ and $0.75$. For larger messages and small $n$ the values exceed $2^{-(b_t-r_t)/2}$, by up to a factor $2.9$ at $n=10$, $m=3$. This is not in conflict with the theorem, whose failure probability is small only when $D=2^n$ is large compared with $d_M\ln(5/t)$; at fixed $r_t-b_t=-4$ and $m=2$ the median falls from $0.275$ to $0.211$ to $0.183$ as $n$ grows from $8$ to $12$, approaching the asymptotic value $0.25$ from above. The 2-design average bound of Proposition~\ref{prop:privacy} is not informative at these sizes: it exceeds one for $r_t-b_t>-3m-2$. At the Page point, $r_t=b_t$, we find $\delta_t(0)\approx0.57$--$0.75$.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_privacy_profile.pdf}
+\caption{Privacy parameter $\delta_t=\delta_t(0)$ of Haar-random young black holes against $r_t-b_t$, for messages of $m=1,2,3$ qubits. Markers: medians over instances; bars: full range. Solid line: $2^{-(b_t-r_t)/2}$ (Theorem~\ref{thm:privacy-whp}). Dotted: 2-design average bound of Proposition~\ref{prop:privacy}. Dashed: average post-Page lower bound $1-4\cdot2^{1+(m-r_t+b_t)/2}$ from Proposition~\ref{prop:postpage}. Logarithmic vertical scale.}
+\label{fig:privacy-profile}
+\end{figure}
+
+After the Page point the profile collapses faster than Proposition~\ref{prop:postpage} requires. For $n=14$, $m=1$, $1-\delta_t(0)$ drops by a factor close to four for every two units of $r_t-b_t$ (fitted slope $-1.04$ in $\log_2$), whereas the bound $\delta_t\ge1-4\epsilon_{\rm d}$ only guarantees a factor of two; the measured $\epsilon_{\rm d}$ does halve at this rate. At $n=12$, $m=1$ and $r_t-b_t=4$, for instance, $\epsilon_{\rm d}=0.264$ makes the bound vacuous while $\delta_t=0.970$. The proposition is therefore a correct but conservative statement of the collapse. Figure~\ref{fig:privacy-eps} shows the full profile. For $r_t-b_t\le-6$ and $\varepsilon\ge1/2$ the optimization finds no pair of messages with positive $E_{e^\varepsilon}$, which is consistent with pure $\varepsilon$-privacy but, being a lower bound, does not prove it. Near the Page point a finite $\varepsilon$ still buys a large reduction of $\delta_t$ ($0.57$ at $\varepsilon=0$ and $0.22$ at $\varepsilon=2$ for $n=12$), and the advantage is gone two qubits later, where $\delta_t(2)=0.95$ at $r_t-b_t=4$.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.55\linewidth]{fig_privacy_eps.pdf}
+\caption{Median privacy profile $\delta_t(\varepsilon)$ for $\varepsilon=0,0.5,1,2$; Haar dynamics, $n=12$, $m=1$, six instances.}
+\label{fig:privacy-eps}
+\end{figure}
+
+Two further ensembles test the role of the dynamics. Random Clifford isometries form an exact 2-design, so Proposition~\ref{prop:privacy} applies to them, but Theorem~\ref{thm:privacy-whp} does not: it uses concentration of measure for the Haar ensemble. In every one of the $304$ Clifford instance--cut pairs ($n=10,12$; $m=1,2$) we found $\delta_t\in\{0,1\}$. This is expected for stabilizer dynamics. In outline, a stabilizer channel maps each message Pauli operator either to zero or, up to sign, to a Pauli operator on $R_t$; in the second case the two eigenstates of the message Pauli give radiation states stabilized by opposite signs of the image, which are orthogonal. Clifford dynamics are thus perfectly private or not private at all, and the average bound controls only the probability of the second outcome. At $r_t-b_t=-4$ the fraction of fully leaking instances is between $1/6$ and $1/2$, and at $r_t-b_t\le-6$ it is zero in our sample. High-probability privacy for a fixed $U$ requires more than second moments.
+
+Local dynamics enter through brickwork circuits of Haar two-qubit gates on $n=12$ qubits, with the message on the first qubits and the radiation on the last $r_t$, at depths $1\le L\le36$ (six instances per depth; Fig.~\ref{fig:depth}). The radiation state is exactly independent of the message, $\delta_t=0$, until the causal cone of the message reaches qubit $n-r_t$; we observe the first nonzero value at $L=4$ for $r_t-b_t=4$ and at $L=8$ for $r_t-b_t=-4$, as the geometry requires. The profile then approaches the Haar median and comes within $5\%$ of it at $L\approx20$ for both cuts and both message sizes. Before the Page point the approach is not monotone: for $m=2$ and $r_t-b_t=-4$ the median reaches $0.207$ at $L=16$, above the Haar value $0.183$, so intermediate depths can leak more than fully random dynamics. With a single system size we draw no conclusion about how the saturation depth scales with $n$.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_depth.pdf}
+\caption{Privacy parameter $\delta_t(0)$ of brickwork circuits on $n=12$ qubits against depth $L$, for one cut before ($r_t-b_t=-4$) and one after ($r_t-b_t=4$) the Page point. Markers: medians of six instances; shaded: range. Dotted lines: Haar medians for the same cuts.}
+\label{fig:depth}
+\end{figure}
+
+
+\subsection{Relation to earlier work}
+
+Hayden and Preskill introduced the decoupling estimates used here and identified the old-black-hole regime as the one in which information returns quickly \cite{hayden07}. Randomizing maps and approximate private quantum channels \cite{ambainis00,hayden04random} provide the cryptographic notion that coincides with $(0,\delta)$-privacy for all pairs. Li, Wang, Zhang and Wang describe the Page time as a transition between information channels in a projection model of evaporation \cite{li23pagechannel}. Balasubramanian, Kar, Parrikar, S\'arosi and Ugajin find a geometric secret-sharing structure in a holographic model of Hawking radiation, in which interior regions are reconstructable from the full radiation but not from its parts \cite{balasubramanian21}. To our knowledge, the privacy profile $\delta_t(\varepsilon)$, the message-size-independent bound of Theorem~\ref{thm:privacy-whp}, and the collapse of the profile in Proposition~\ref{prop:postpage} have not been stated before.
+
+% =====================================================================
+\section{Computational accessibility after the Page time}\label{sec:computational}
+% =====================================================================
+
+\subsection{Scrambling, chaos, and redundant encoding}
+
+If a $k$-qubit diary falls into an \emph{old} hole, already maximally entangled with its early radiation, it is reconstructible from $k+O(1)$ further quanta once scrambling has occurred \cite{hayden07}; recovery is conditional on access to the early radiation and to the internal dynamics. Black holes are conjectured to realize a fast-scrambling scale \cite{sekino08,lashkari13},
+\begin{equation}\label{eq:tscr}
+t_*\sim\frac{\hbar\beta}{2\pi}\,\ln\sBH
+=\frac{\hbar}{2\pi k_B T_H}\,\ln\sBH,
+\qquad \beta=\frac{1}{k_B T_H},
+\end{equation}
+logarithmic in the dimensionless entropy. This is a conjectured parametric scale for suitable few-body dynamics, not a universal minimum for every architecture. In a large-$N$ regime an out-of-time-order correlator may exhibit the schematic early-time behavior $C(t)\propto N^{-1}e^{\lambda_Lt}$ \cite{larkin69,shenker14}. Under the analyticity, causality, and factorization assumptions of Maldacena--Shenker--Stanford, its Lyapunov exponent obeys \cite{mss16}
+\begin{equation}\label{eq:chaosbound}
+\lambda_L\le\frac{2\pi k_B T}{\hbar}.
+\end{equation}
+It is saturated at leading semiclassical order by important holographic systems, including the Sachdev--Ye--Kitaev model \cite{maldacena16syk}. Saturation diagnoses rapid operator growth; it does not by itself imply average-case decoding hardness, one-wayness, pseudorandomness, or any cryptographic security definition. Holographic encoding is a quantum error-correcting code: interior operators are reconstructible from boundary regions whose entanglement wedges contain them and are protected against appropriate subregion erasures \cite{adh15,happy15,harlow17}.
+
+\subsection{The complexity barrier and conditional computational hiding}
+
+Harlow and Hayden established a task-specific conditional obstruction.
+\begin{theorem}[Harlow--Hayden \cite{harlow13}]\label{thm:hh}
+For the promised family of decoding instances constructed by Harlow and Hayden, a uniform polynomial-time quantum procedure that correctly decodes every allowed instance would imply $\mathrm{SZK}\subseteq\mathrm{BQP}$, subject to the state-preparation and access assumptions of the reduction.
+\end{theorem}
+\noindent This is a worst-case, all-instances obstruction; it does not by itself give average-case hardness for one fixed astrophysical black hole. The distinction and its cryptographic consequences are analyzed explicitly by Brakerski \cite{brakerski23}. A generic scaling $t_{\mathrm{dec}}\sim\exp(\sBH)$ remains conjectural \cite{harlow13,python20,susskind16}. A model radiation state whose decoding is related to an injective one-way function $f$ is reviewed in \cite{harlowRMP16}, \S6.4:
+\begin{equation}\label{eq:aaronson}
+\ket{\psi}_{\mathcal R B H}\propto\sum_x\Big(\ket{x,0}_{\mathcal R}\ket{0}_B+\ket{f(x),1}_{\mathcal R}\ket{1}_B\Big)\ket{x}_H,
+\end{equation}
+where a construction-specific hard-core predicate can hide a specified classical correlation under its cryptographic assumption \cite{harlowRMP16,brakerski23}. This does \emph{not} justify the basis-independent statement that all correlation detection is hard: any such claim has to specify the accessible registers, the measurement basis, the target predicate, the phase information and the adversarial advantage.
+
+\begin{remark}[Scope of the computational-hiding claim]\label{rem:owf}
+Harlow--Hayden establishes a conditional decoding-complexity obstruction for a specified task. Recent work relates approximately pseudorandom holographic dynamics to horizon formation \cite{cryptocensorship25} and EFI or pseudoentangled ensembles to geometric decoding obstructions \cite{aaronson24,spoofing26}. None proves that generic astrophysical evolution implements a one-way function. We therefore reserve \enquote{computational hiding} for a statement with an explicit security parameter, input ensemble, adversary class, access model, and average-case reduction. Program obfuscation is a distinct notion \cite{barak12,garg16}.
+\end{remark}
+
+\subsection{Average-case target}
+
+Let $\Phi_{MQ}$ be maximally entangled and adopt the squared Uhlmann fidelity
+\begin{equation}\label{eq:fidelity-convention}
+F(\rho,\sigma)=\left[\Tr\sqrt{\sqrt\rho\,\sigma\sqrt\rho}\right]^2.
+\end{equation}
+
+
+For the asymptotic target, let $d_M=2^{k(\lambda)}$, let $z_V$ be the public description available for an instance $V$, and let $X_t=R_tE_{\rm side}$ denote \emph{exactly} the quantum registers granted to the decoder; $E_{\rm side}$ may be trivial but cannot be changed after seeing the instance. With $M$ maximally entangled with $Q$, a uniform QPT decoder family $\mathsf D=\{\mathcal D_{\lambda,z}\}_\lambda$ has deterministic entanglement-recovery advantage
+\begin{equation}\label{eq:det-recovery-advantage}
+\operatorname{Adv}^{\rm det}_{\mathsf D}(\lambda,t)
+:=\mathbb E_{V\leftarrow\mathfrak E_\lambda}
+F\!\left[
+(\mathcal D_{\lambda,z_V}\otimes\operatorname{id}_Q)(\rho^V_{X_tQ}),
+\Phi_{MQ}
+\right]-\frac{1}{d_M^2}.
+\end{equation}
+The baseline $d_M^{-2}$ is the Bell overlap achievable by a constant output uncorrelated with the maximally mixed reference. To include postselection, let $\mathcal J^{\rm succ}_{\lambda,z}$ be a uniform QPT trace-nonincreasing success branch, define
+\begin{align}
+p_V&=\Tr\!\left[(\mathcal J^{\rm succ}_{\lambda,z_V}\otimes\operatorname{id}_Q)(\rho^V_{X_tQ})\right],\nonumber\\
+F_V^{\rm cond}&=
+F\!\left[
+\frac{(\mathcal J^{\rm succ}_{\lambda,z_V}\otimes\operatorname{id}_Q)(\rho^V_{X_tQ})}{p_V},
+\Phi_{MQ}
+\right]\quad(p_V>0),\label{eq:heralded-quantities}
+\end{align}
+and assign zero contribution when $p_V=0$. Its success-weighted advantage is
+\begin{equation}\label{eq:heralded-recovery-advantage}
+\operatorname{Adv}^{\rm her}_{\mathsf J}(\lambda,t)
+:=\mathbb E_{V\leftarrow\mathfrak E_\lambda}
+\left[p_V\left(F_V^{\rm cond}-d_M^{-2}\right)_+\right].
+\end{equation}
+This definition prevents a decoder with non-negligible heralding probability and high conditional fidelity from being hidden by a deterministic-only metric.
+
+\begin{conjecture}[Average-case post-Page hiding target]\label{conj:efi}
+Let the fixed security parameter be the initial entropy in bits,
+\begin{equation}\label{eq:security-parameter}
+\lambda=\left\lfloor\frac{\sBH(0)}{\ln2}\right\rfloor .
+\end{equation}
+There exist an efficiently samplable ensemble $\mathfrak E_\lambda$ of evaporation isometries, a fixed input/reference preparation of message length $k(\lambda)$, public descriptions $z_V$, an access rule $X_t$, and a post-Page interval such that
+\begin{equation}\label{eq:postpage-info}
+\Pr_{V\leftarrow\mathfrak E_\lambda}
+\!\left[I(Q:X_t)\ge2\ln d_M-\mu(\lambda)\right]
+\ge1-\operatorname{negl}(\lambda),
+\end{equation}
+while the following quantifiers hold: for \emph{every} uniform QPT deterministic decoder family $\mathsf D$ and every uniform QPT heralded instrument $\mathsf J$, there are negligible functions $\operatorname{negl}_{\mathsf D}$ and $\operatorname{negl}_{\mathsf J}$ satisfying
+\begin{equation}\label{eq:postpage-bounded}
+\operatorname{Adv}^{\rm det}_{\mathsf D}(\lambda,t)\le\operatorname{negl}_{\mathsf D}(\lambda),
+\qquad
+\operatorname{Adv}^{\rm her}_{\mathsf J}(\lambda,t)\le\operatorname{negl}_{\mathsf J}(\lambda).
+\end{equation}
+At the same time, instance-dependent recovery is information-theoretically possible: there exists a not-necessarily-efficient CPTP family $\{\mathcal R_{V,t}\}$ such that
+\begin{equation}\label{eq:postpage-unbounded}
+\mathbb E_{V\leftarrow\mathfrak E_\lambda}
+F\!\left[(\mathcal R_{V,t}\otimes\operatorname{id}_Q)(\rho^V_{X_tQ}),\Phi_{MQ}\right]
+\ge1-\mu(\lambda),
+\end{equation}
+where $\mu$ and $\operatorname{negl}$ are negligible.
+\end{conjecture}
+
+This target is not established here. The order of quantifiers fixes each uniform adversary independently of the sampled instance while allowing it the public description $z_V$; no instance-dependent supremum sits inside a probability over $V$. A proof still requires a concrete ensemble, uniformity and precision conventions, an access model, and an average-case reduction. A finite statevector experiment can evaluate selected decoders, as in Sec.~\ref{sec:decoders}, but cannot quantify over all QPT families or infer asymptotic hardness.
+
+\subsection{Laboratory scope}
+
+Scrambling has been realized and verified in laboratory quantum systems: an ion-trap experiment conditionally teleports a state through a tunable scrambling unitary \cite{landsman19}, and superconducting-processor experiments map the spatiotemporal spread of quantum information \cite{mi21}. These experiments test local hiding with global preservation, not computational hardness. Their circuits are known to the experimenter, and the Yoshida--Yao decoder is correspondingly efficient \cite{yoshidaYao19}. Scrambling is therefore not evidence of one-wayness, and computational hiding has no direct laboratory test.
+
+
+
+% =====================================================================
+
+\subsection{Efficient decoders after the Page time}\label{sec:decoders}
+
+We test the second row of the table in Sec.~\ref{sec:privacy} with exact statevectors. The circuit is the Hayden--Preskill setting for an old black hole: a one-qubit message $A$, maximally entangled with a reference $Q$, falls into a hole $B$ of six qubits that is maximally entangled with early radiation $B'$ held by the adversary; $U$ is Haar random on $AB$. The adversary also holds a Bell pair $A'Q'$, applies $U^*$ to $A'B'$, collects $d$ qubits $R_d$ of the output of $AB$, and projects $R_dR_d'$ onto $\Phi^+$, where $R_d'$ are the corresponding qubits of $U^*(A'B')$. In the Yoshida--Yao protocol \cite{yoshidaYao19} this projection succeeds with probability $p$, after which $Q'$ carries the message. The Yoshida--Kitaev decoder \cite{yoshidaKitaev17} adds amplitude amplification: one round applies $G_{\rm r}(\mathbb 1-2P)$, with $P$ the projector onto $\Phi^+_{R_dR_d'}$ and $G_{\rm r}=U^*(2\Phi^+_{A'Q'}-\mathbb 1)U^{T}$ acting only on the registers of the adversary, and then projects again. For a one-qubit message one round suffices, and the decoder applies $U^*$ or $U^T$ three times in total.
+
+For two orthogonal messages we take the strategy ``on success, output the $Z$ outcome of $Q'$; on failure, guess''. Its advantage, the difference between the probabilities of a correct and a wrong guess, equals $\Tr[\Lambda(\mathcal E(\ket0\!\bra0)-\mathcal E(\ket1\!\bra1))]$ for an efficiently implementable $\Lambda$, and is therefore a lower bound on the computationally restricted profile $\delta_t^{\rm comp}(0)$.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\linewidth]{fig_decoders.pdf}
+\caption{Efficient decoders in the Hayden--Preskill circuit with a one-qubit message and a six-qubit old black hole ($64$ Haar instances; medians, with the $5$--$95$ percentile band shaded where visible). Left: success probability of the $\Phi^+$ projection. Right: advantage in distinguishing two orthogonal messages. The dotted curve is the lower bound \eqref{eq:postpage-old} on the unrestricted profile at $\varepsilon=0$.}
+\label{fig:decoders}
+\end{figure}
+
+Figure~\ref{fig:decoders} shows the result for $64$ Haar instances. The Yoshida--Yao success probability approaches $1/4=d_A^{-2}$, and the identity $pF=1/4$ holds in every instance to $10^{-10}$, so its advantage saturates at $1/4$. One round of amplitude amplification removes this limitation: the median success probability is $0.966$, $0.991$ and $0.998$ for $d=3$, $4$ and $5$, and the median advantage is $0.950$, $0.987$ and $0.997$. The efficient adversary thus comes within $1-0.987=0.013$ of the largest possible value $\delta=1$ once $d=4$, and lies well above the information-theoretic lower bound \eqref{eq:postpage-old}, which is not tight at these sizes. With a known scrambler of polynomial complexity, the post-Page channel is not private against efficient adversaries either.
+
+\section{Species-resolved transport: the carrier is not private}\label{sec:transport}
+% =====================================================================
+
+\subsection{Field-resolved greybody channel}
+
+Distinct fields propagate differently through the exterior curvature barrier. The spectrum at infinity is filtered by frequency-, spin-, and charge-dependent \emph{greybody factors} $\Gamma_{s\ell m}(\omega)$ \cite{page76a,page76b,page77c}, giving the emission rate
+\begin{equation}\label{eq:greybody}
+\widetilde E_{mq}=\hbar(\omega-m\Omega_H)-q\Phi_H,
+\qquad
+\frac{\dd^2 N_{s\ell m}}{\dd t\,\dd\omega}
+=
+\frac{\Gamma_{s\ell m}(\omega)}
+{2\pi\left[\exp\!\left(\widetilde E_{mq}/k_BT_H\right)-(-1)^{2s}\right]},
+\end{equation}
+where $\Omega_H$ and $\Phi_H$ are the horizon angular velocity and electric potential. To describe only propagation through the exterior barrier, discretize into wave packets indexed by $j=(s,\ell,m,\omega_j)$ and attach a scattering isometry $B_j$ to every non-superradiant sector. The resulting reduced scattering channel is
+\begin{equation}\label{eq:multichannel}
+\mathcal{E}_{\mathrm{scat}}(\rho)=\Tr_{E}\!\Big[B(\rho\otimes\ket0\!\bra0_E)B^\dagger\Big],\qquad
+B=\bigotimes_{j}B_j,\qquad B^\dagger B=\mathbb{1},
+\end{equation}
+in which the non-superradiant greybody factors enter as transmissivities, not as convex weights. Equation~\eqref{eq:multichannel} is not yet a complete evaporation channel because Hawking pair creation must be included separately.
+
+\begin{table}[tbp]
+\centering\small
+\caption{Thermal factors in non-superradiant sectors $\widetilde E_{mq}>0$, before multiplication by the greybody response. In a bosonic superradiant sector neither factor is a standalone occupation probability: the signed product in \eqref{eq:greybody} must be used.}\label{tab:fields}
+\begin{tabular}{lccc}
+\toprule
+Field & Statistics & Thermal factor & Mode labels \\
+\midrule
+Scalar $\phi$ & Bosonic & $\big(e^{\widetilde E_{mq}/k_BT_H}-1\big)^{-1}$ & $\omega,\ell,m,q$ \\
+Dirac $\psi$ & Fermionic & $\big(e^{\widetilde E_{mq}/k_BT_H}+1\big)^{-1}$ & $\omega,j,m,q$ \\
+Photon $A_\mu$ & Bosonic & $\big(e^{\hbar(\omega-m\Omega_H)/k_BT_H}-1\big)^{-1}$ & $\omega,\ell,m,\lambda$ \\
+Graviton $h_{\mu\nu}$ & Bosonic & $\big(e^{\hbar(\omega-m\Omega_H)/k_BT_H}-1\big)^{-1}$ & $\omega,\ell,m,\lambda$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Flux-conserving greybody scattering}\label{sec:greybody-unitarity}
+
+For Schwarzschild backgrounds, separated integer-spin perturbations in the relevant Regge--Wheeler sectors can be written as
+\begin{equation}\label{eq:reggewheeler}
+\left[\frac{\dd^2}{\dd r_*^2}+\omega^2-V_{s\ell}(r_*)\right]\psi_{s\ell m\omega}=0,
+\end{equation}
+with $r_*$ the tortoise coordinate. Dirac fields use a conserved spinor current and paired Chandrasekhar potentials. Rotating or charged Kerr--Newman backgrounds require the spin-dependent Teukolsky-type radial problem; Eq.~\eqref{eq:reggewheeler} must not be reused as a generic Kerr--Newman equation. After solving the appropriate radial equation and fixing flux normalization, bosonic Kerr--Newman asymptotic amplitudes obey
+\begin{equation}\label{eq:flux}
+\widetilde\omega
+=
+\omega-m\Omega_H-\frac{q\Phi_H}{\hbar},
+\qquad
+\lvert R_{s\ell m}\rvert^2
++\frac{\widetilde\omega}{\omega}\lvert T_{s\ell m}\rvert^2=1,
+\qquad
+\Gamma_{s\ell m}
+=
+\frac{\widetilde\omega}{\omega}\lvert T_{s\ell m}\rvert^2
+=1-\lvert R_{s\ell m}\rvert^2 .
+\end{equation}
+For $\widetilde\omega>0$, $\Gamma\in[0,1]$; for bosonic $\widetilde\omega<0$, $\Gamma<0$ and $\lvert R\rvert^2>1$, describing superradiant amplification \cite{teukolsky74}. Dirac modes require the conserved spinor current rather than an unqualified reuse of the bosonic amplitude relation and exhibit no classical superradiance \cite{unruh74}. Equation~\eqref{eq:flux} establishes conservation of the appropriate field flux. It does not, by itself, establish injectivity of the black-hole microstate-to-radiation map or conservation of quantum information; those stronger statements require a dilation including the source, interior partners, scattering environment, and all correlations.
+
+\begin{proposition}[Trace preservation of the scattering dilation]\label{prop:cptp}
+For every non-superradiant sector $j$, let $c_j$ denote the incident/residual port and append an asymptotic output port $r_j$ in its vacuum. Fix the port convention by defining the two-mode beam-splitter unitary of transmissivity $\Gamma_j\in[0,1]$,
+\begin{equation}\label{eq:beamsplitter}
+\begin{aligned}
+B_j&=\exp\!\Big[\theta_j\big(r_j^\dagger c_j-c_j^\dagger r_j\big)\Big],
+&\sin^2\theta_j&=\Gamma_j,\\
+B_j\bigl(\ket{1}_{j,c}\ket{0}_{j,r}\bigr)
+&=\sqrt{1-\Gamma_j}\,\ket{1}_{j,c}\ket{0}_{j,r}
++\sqrt{\Gamma_j}\,\ket{0}_{j,c}\ket{1}_{j,r}.
+\end{aligned}
+\end{equation}
+Thus $\Gamma_j=1$ gives complete transfer from $c_j$ to the retained asymptotic port $r_j$, whereas $\Gamma_j=0$ leaves the excitation in the discarded residual port. A physically irrelevant phase may be placed on either amplitude, but the port probabilities and the relation $\sin^2\theta_j=\Gamma_j$ are fixed. Then $B=\bigotimes_jB_j$ is unitary on the enlarged Fock space, and $\mathcal E_{\mathrm{scat}}$ in \eqref{eq:multichannel} is CPTP after tracing the residual ports collectively denoted by $E$. This establishes only the consistency of exterior scattering.
+\end{proposition}
+
+\begin{proof}
+Each generator is anti-Hermitian, hence $B_j$ is unitary. Appending $\ket0_r$ gives an isometric embedding; tensor products preserve isometry; and tracing the residual port gives a Stinespring channel on the retained asymptotic output.
+\end{proof}
+
+\begin{remark}[Pair creation and greybody scattering are distinct stages]\label{rem:full-mode-channel}
+The beam splitter of Proposition~\ref{prop:cptp} models propagation through the exterior curvature barrier; it does not generate Hawking quanta. A mode-level evaporation channel must compose the statistics-appropriate Bogoliubov pair-creation transformation with greybody scattering:
+\begin{equation}\label{eq:hawking-greybody-channel}
+\mathcal E_j(\rho)
+=
+\Tr_{P,E}\!\left[
+B_{\Gamma_j}S_{\zeta_j}^{(s)}
+\left(\rho\otimes\ket{0}\!\bra{0}_{P}\otimes\ket{0}\!\bra{0}_{E}\right)
+S_{\zeta_j}^{(s)\dagger}B_{\Gamma_j}^\dagger
+\right].
+\end{equation}
+Here $P$ denotes the interior partner, $E$ the scattering residual/environment, and $B_{\Gamma_j}$ the exterior attenuator dilation with the port convention of \eqref{eq:beamsplitter}. For a non-superradiant mode, the thermal parameter is fixed by
+\begin{equation}\label{eq:hawking-mixing-parameter}
+\tanh^2 \zeta_j=e^{-\widetilde E_j/(k_BT_H)}\quad\text{(boson)},
+\qquad
+\tan^2 \zeta_j=e^{-\widetilde E_j/(k_BT_H)}\quad\text{(fermion)}.
+\end{equation}
+Equation~\eqref{eq:hawking-greybody-channel} is a mode-level kinematic model. It contains no map from arbitrary black-hole microstates unless a separate microscopic source encoding is supplied.
+\end{remark}
+
+\begin{remark}[Superradiant sectors]\label{rem:superradiance}
+Proposition~\ref{prop:cptp} excludes bosonic sectors with $\widetilde\omega<0$, where $\Gamma_j<0$ and the beam-splitter form \eqref{eq:beamsplitter} does not exist. There the scattering process requires an amplifier dilation, represented by a two-mode squeezer,
+\begin{equation}\label{eq:squeezer}
+W_j=\exp\!\Big[\zeta_j\big(a_j^\dagger b_j^\dagger-a_j b_j\big)\Big],\qquad
+\cosh^2 \zeta_j=\lvert R_j\rvert^2>1,
+\end{equation}
+which is unitary on an enlarged two-mode space and reproduces superradiant amplification \cite{teukolsky74}. This ensures a valid dilation of the amplifier channel but does not establish that the full evaporation map preserves arbitrary black-hole microstate information. Fermionic modes do not exhibit the corresponding classical superradiance \cite{unruh74}.
+\end{remark}
+
+\subsection{Spectra at future null infinity}
+
+All spectra below are evaluated directly at $\mathscr I^+$, so each greybody factor enters exactly once,
+\begin{equation}\label{eq:sample-at-infinity}
+p^\infty_{s\ell m}(\omega)\propto\frac{\Gamma_{s\ell m}(\omega)}{\exp(\widetilde E_{mq}/k_BT_H)-(-1)^{2s}} .
+\end{equation}
+Applying the attenuator $B_{\Gamma}$ of Eq.~\eqref{eq:beamsplitter} again to a quantum drawn from Eq.~\eqref{eq:sample-at-infinity} would replace $\Gamma n_H$ by $\Gamma^2n_H$ and double count the barrier.
+
+Figure~\ref{fig:greybody} reports the lowest-mode diagnostics for four massless Schwarzschild fields on $0.01\le 2M\omega\le1.60$. The calculation evaluates $r(r_*)$ directly rather than interpolating it inside the ODE, repeats every mode with extended boundaries, tightened tolerances, and a halved maximum step, records normalized flux balance, and independently checks the two Dirac partner potentials. All $4\times49$ lowest-mode solves pass the logarithmic-ratio convergence rules in Appendix~\ref{app:greybody}. These curves are modal; the inclusive calculation below performs the angular sums. The scalar low-frequency limit is cross-checked against the horizon-area result \cite{das97}, and the all-spin potentials and asymptotics are independently benchmarked against published Schwarzschild calculations \cite{page76a,arbey21a,arbey21b}.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\linewidth]{fig_greybody.pdf}
+\caption{Lowest-multipole Schwarzschild transmissions and their numerical convergence ($2M=1$). Left: $\Gamma_{s\ell}(\omega)$ for $s=0,\tfrac12,1,2$ with the scalar low-frequency law $4\omega^2$. Right: relative change of $\Gamma$ under extension of the integration boundaries (black) and halving of the maximum step (grey); line styles follow the left panel. The protocol is given in Appendix~\ref{app:greybody}.}
+\label{fig:greybody}
+\end{figure}
+
+\subsection{Inclusive spectra}\label{sec:h3-inclusive}
+
+For the nonrotating massless comparison, let $\mathcal M_s$ be the set of included angular modes and let $g_a$ count magnetic and physical-helicity degeneracy without double-counting the supersymmetric Dirac partners. Define the at-infinity number and power densities
+\begin{equation}\label{eq:h3-inclusive-densities}
+\begin{aligned}
+q_s^N(\omega)
+&=\frac{1}{2\pi}\sum_{a\in\mathcal M_s}
+g_a\frac{\Gamma_a(\omega)}{e^{\omega/T_H}-(-1)^{2s}},\\
+q_s^P(\omega)&=\omega q_s^N(\omega),\\
+p_s^X(\omega)&=\frac{q_s^X(\omega)}{\int_0^\infty q_s^X(u)\,\dd u},
+\qquad X\in\{N,P\}.
+\end{aligned}
+\end{equation}
+This is an inclusive sum over the included angular modes, not a single effective $\Gamma_s$. In practice the integrals run over $0.01\le2M\omega\le1.60$; below this interval $\Gamma_a\propto\omega^{2\ell+2}$ makes the contribution negligible, and the upper tail is bounded explicitly at the end of this subsection. A first measure of separation is the Jensen--Shannon divergence \cite{lin91}
+\begin{equation}\label{eq:h3-jsd}
+D_{\rm JS}(p_s,p_{s'})
+=\frac12D_{\rm KL}(p_s\|\bar p)+\frac12D_{\rm KL}(p_{s'}\|\bar p),
+\qquad \bar p=\frac12(p_s+p_{s'}),
+\qquad 0\le D_{\rm JS}\le\ln2,
+\end{equation}
+evaluated for the normalized number spectra on a common frequency grid. Because the calculation is deterministic, solver and discretization perturbations---not sampling $p$-values---control the numerical conclusion.
+
+The sums use $\ell=0,1,2$ for one real scalar degree of freedom; $j=1/2,3/2,5/2$ for one Weyl helicity; $\ell=1,2,3$ with two photon helicities; and $\ell=2,3$ with two graviton helicities. One additional mode per field is solved but excluded as a truncation sentinel. Table~\ref{tab:h3-inclusive-results} gives the integrated results in units $G=c=\hbar=k_B=1$, $2M=1$. For comparison with Page's Table~I \cite{page76a}, the Weyl result is multiplied by four one-helicity neutrino species, whereas photon and graviton results already include two helicities.
+
+\begin{table}[tbp]
+\centering\scriptsize
+\caption{Inclusive field-resolved results. $\dot N_s=\int q_s^N\dd\omega$ and $P_s=\int q_s^P\dd\omega$ use $2M=1$. The Page column compares the appropriately rescaled coefficient of $\hbar c^6G^{-2}M^{-2}$ with Ref.~\cite{page76a}; no scalar value was tabulated there.}\label{tab:h3-inclusive-results}
+\begin{tabular}{lccccc}
+\toprule
+Field & Modes (sentinel) & $\dot N_s$ & $P_s$ & Median $2M\omega$ & Page error \\
+\midrule
+Real scalar & $\ell=0{:}2\;(3)$ & $1.32965\!\times10^{-3}$ & $2.97513\!\times10^{-4}$ & $0.20229$ & --- \\
+Weyl, one helicity & $j=1/2{:}5/2\;(7/2)$ & $4.85779\!\times10^{-4}$ & $1.63685\!\times10^{-4}$ & $0.32667$ & $+0.052\%$ \\
+Photon, two helicities & $\ell=1{:}3\;(4)$ & $2.95975\!\times10^{-4}$ & $1.34568\!\times10^{-4}$ & $0.45072$ & $-0.201\%$ \\
+Graviton, two helicities & $\ell=2{:}3\;(4)$ & $2.21809\!\times10^{-5}$ & $1.53445\!\times10^{-5}$ & $0.69494$ & $-0.101\%$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+All 735 mode--frequency rows pass the stated convergence checks. The smallest pairwise number-spectrum divergence is $D_{\rm JS}=0.09054$ nats (Weyl versus photon), while the largest is $0.53261$ nats (scalar versus graviton). The maximum changes of any pairwise value under boundary replacement and frequency-grid thinning are $8.05\times10^{-6}$ and $2.46\times10^{-4}$ nats, respectively. The largest excluded-sentinel contribution to integrated power is $6.09\times10^{-5}$, and the largest finite-mode upper-tail bound beyond $2M\omega=1.60$ is $6.17\times10^{-5}$. The reconstructed Page power coefficients differ by at most $0.21\%$, which is the rounding level of the three- and four-digit entries of Page's table. The separation between species is far larger than every recorded numerical perturbation.
+
+\subsection{Privacy profile of the carrier}\label{sec:carrier}
+
+Differential privacy protects the content of an input; it says nothing about which mechanism produced the output. To make the contrast quantitative we treat the species label $s$ as the secret and the frequency $\omega$ of one detected quantum as the release. The relevant objects are classical: the total variation distance $\mathrm{TV}(p_s,p_{s'})=\tfrac12\int|p_s-p_{s'}|\dd\omega$, the Bayes error $P_{\rm err}=\tfrac12(1-\mathrm{TV})$ of deciding between two species with equal priors, and the classical privacy profile
+\begin{equation}\label{eq:carrier-profile}
+\delta_{ss'}(\varepsilon)=\max\Big\{\int\big(p_s-e^{\varepsilon}p_{s'}\big)_+\dd\omega,\ \int\big(p_{s'}-e^{\varepsilon}p_{s}\big)_+\dd\omega\Big\},
+\end{equation}
+the commutative analogue of Eq.~\eqref{eq:profile}. With $N$ detected quanta from the same field, the optimal error decays as $\tfrac12e^{-NC}$ up to subexponential factors, where $C=-\min_{0\le\alpha\le1}\ln\int p_s^\alpha p_{s'}^{1-\alpha}\dd\omega$ is the Chernoff exponent; we use the bound $P_{\rm err}^{(N)}\le\tfrac12e^{-NC}$ to define the number $N_{1\%}$ of quanta that guarantees an error below one percent.
+
+\begin{table}[tbp]
+\centering
+\caption{Distinguishability of the species label from the normalized number spectra at $\mathscr I^+$ ($2M=1$). $P_{\rm err}$ is the Bayes error for one detected quantum, $\delta(1)$ the classical profile \eqref{eq:carrier-profile} at $\varepsilon=1$, $C$ the Chernoff exponent, and $N_{1\%}=\lceil\ln50/C\rceil$. Thinning the solved frequency grid by a factor of two changes every entry by at most $9\times10^{-4}$, and replacing the extended integration boundaries by the base boundaries by at most $3\times10^{-5}$. The last row is a control with geometric-optics greybody factors, $p\propto\omega^2/(e^{\omega/T_H}\mp1)$, which isolates the effect of statistics.}\label{tab:carrier}
+\begin{tabular}{lccccc}
+\toprule
+Pair & TV & $P_{\rm err}$ & $\delta(1)$ & $C$ & $N_{1\%}$ \\
+\midrule
+scalar / Weyl & 0.383 & 0.308 & 0.129 & 0.111 & 36 \\
+scalar / photon & 0.645 & 0.178 & 0.464 & 0.376 & 11 \\
+scalar / graviton & 0.882 & 0.059 & 0.826 & 1.121 & 4 \\
+Weyl / photon & 0.367 & 0.317 & 0.081 & 0.098 & 40 \\
+Weyl / graviton & 0.793 & 0.104 & 0.666 & 0.687 & 6 \\
+photon / graviton & 0.619 & 0.190 & 0.413 & 0.327 & 12 \\
+\midrule
+control: Bose / Fermi & 0.130 & 0.435 & 0.019 & 0.017 & 227 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\linewidth]{fig_species.pdf}
+\caption{Left: normalized inclusive number spectra $p_s(\omega)$ at $\mathscr I^+$ for the four massless fields ($2M=1$). Right: classical privacy profile $\delta_{ss'}(\varepsilon)$ of the species label for one detected quantum, Eq.~\eqref{eq:carrier-profile}, for all pairs; the thick grey curve is the Bose/Fermi control with geometric-optics greybody factors.}
+\label{fig:species}
+\end{figure}
+
+Table~\ref{tab:carrier} and Fig.~\ref{fig:species} give the result. A single quantum identifies its species with Bayes error between $0.06$ (scalar versus graviton) and $0.32$ (Weyl versus photon), and between $4$ and $40$ quanta suffice for an error below one percent. The species label is therefore far from private: $\delta_{ss'}(1)$ ranges from $0.08$ to $0.83$, whereas the message profile of Sec.~\ref{sec:privacy} is exponentially small before the Page time. The control row shows that Bose versus Fermi statistics alone, with geometric-optics absorption, would give a much weaker separation ($P_{\rm err}=0.435$, $N_{1\%}=227$); most of the identifiability comes from the spin dependence of the greybody factors. In this precise sense evaporation conceals the content of a message but not the field that carries it, in the same way that encryption conceals content but not traffic metadata. The comparison is between a quantum and a classical profile computed for different secrets, and it does not imply any coupling between the message and the species.
+
+
+\subsection{Scope}
+
+The greybody factors depend on the exterior geometry and on the field quantum numbers, not on the microstate of the hole or on the message. The spectra therefore establish species-dependent transport, and with it the identifiability of the carrier; they do not provide a message-dependent coupling, and no statement about the content of the radiation follows from them. The D-brane calculation reproduces inclusive absorption and emission rates for a special near-extremal five-dimensional system \cite{maldacenaStrominger97}, which shows compatibility of greybody factors with a microscopic description there but not invertibility of the transfer function. Soft gauge and gravitational modes may provide an additional bookkeeping layer \cite{hps16}, although their capacity to carry all of the microscopic information is disputed \cite{bousso17,mirbabayi16}.
+
+% =====================================================================
+\section{Relation to quantum extremal surfaces and islands}\label{sec:islands}
+% =====================================================================
+
+The privacy statements above take the dimensions $d_R$ and $d_B$ as given and assume a global isometry. Gravitational calculations that produce a Page curve supply independent evidence for the same entropy bookkeeping, and we summarize them only to fix what they do and do not add. In AdS/CFT \cite{maldacena98}, a concrete realization of the holographic principle \cite{susskind95}, the boundary entropy is classically a minimal-surface area \cite{ryu06,hrt07}. In the dimensionless convention used here, the Engelhardt--Wall prescription extremizes \cite{engelhardt15}
+\begin{equation}\label{eq:generalized-entropy}
+\Sgen(\Sigma)=\frac{c^3A(\Sigma)}{4G_N\hbar}+S_{\mathrm{semi}}(\Sigma_{\mathrm{int}}).
+\end{equation}
+For an evaporating hole coupled to a bath, the quantum-extremal-surface prescription gives the island formula \cite{penington20,aemm19,ammz20}
+\begin{equation}\label{eq:island}
+S(\mathcal R)=\minext_I\left[\frac{c^3A(\partial I)}{4G_N\hbar}+S_{\mathrm{semi}}(\mathcal R\cup I)\right].
+\end{equation}
+Before the Page time the trivial surface dominates and Hawking's growth is recovered; afterwards a nontrivial surface takes over and the entropy turns down in controlled models \cite{penington20}. Replica wormholes give the corresponding gravitational path-integral derivation \cite{ammz20,ahmst20,pssy22,marolfMaxfield21}. In the language of Sec.~\ref{sec:privacy}, the switch of extremal surface is the point at which $\epsilon_{\rm d}$ of the remaining hole becomes small and the profile of Proposition~\ref{prop:postpage} collapses; entanglement wedge reconstruction of the island from $\mathcal R$ is the gravitational counterpart of the existence of a decoder, and says nothing about its complexity.
+
+Whether islands exist for massless long-range gravity is disputed. Geng and collaborators argue that a massless graviton obstructs entanglement islands \cite{geng22}, whereas Ref.~\cite{antonini25} constructs counterexamples and a reconstruction argument for massless gravitons with asymptotically flat null infinity. We take no side. In either case an island computation is model-dependent theoretical evidence for the Page-curve bookkeeping used in Sec.~\ref{sec:setting}, not a derivation of a unitary $S$-matrix for four-dimensional evaporation, and none of our results depends on it.
+
+\section{Discussion}\label{sec:discussion}
+
+\paragraph{What is proved and what is assumed.} Lemma~\ref{lem:purity}, Propositions~\ref{prop:privacy} and \ref{prop:postpage}, and Theorem~\ref{thm:privacy-whp} are theorems about Haar-typical isometries (Proposition~\ref{prop:privacy} and the average part of Proposition~\ref{prop:postpage} for any unitary 2-design). Their application to black holes rests on three assumptions: the global isometry of Eq.~\eqref{eq:Uglobal}, a pure initial state of $B_0$, and typicality of the dynamics. The quantitative bounds use qubit counts $r_t,b_t$ and are therefore statements about an effective code subspace; they do not identify which physical degrees of freedom are radiated at a given time, and the Page point $r_t=b_t$ inherits the model dependence of $t_{\rm Page}$ discussed in Sec.~\ref{sec:setting}. Theorem~\ref{thm:hh} is a worst-case, task-specific complexity statement, and Conjecture~\ref{conj:efi} is the average-case target that would make post-Page privacy computational in a cryptographic sense. The Clifford data of Sec.~\ref{sec:privacy-numerics} show that the high-probability statement genuinely needs more than a 2-design: there $\delta_t\in\{0,1\}$ and only the probability of a full leak is controlled. Generic $\exp(\sBH)$ decoding cost, ER\,$=$\,EPR \cite{maldacena13} and the sufficiency of soft hair \cite{bousso17,mirbabayi16} are conjectures. The carrier profile of Sec.~\ref{sec:carrier} is a computation in semiclassical field theory and makes no assumption about the microscopic dynamics.
+
+\paragraph{What differential privacy adds.} For $\varepsilon=0$ and the all-pairs relation, $\delta_t$ coincides with the trace-distance diameter of the channel image, so the young-black-hole regime restates decoupling \cite{hayden07,ambainis00,hayden04random}. Three features go beyond that restatement. The bound of Theorem~\ref{thm:privacy-whp} does not depend on the message size, so a group of messages that fall in together costs no more privacy than one, provided the failure probability stays small, that is, $2d_M\ln(5/\nu)\ll D\nu^2/(18\pi^3\ln2)$. At the sizes of Fig.~\ref{fig:privacy-profile} this proviso is visible as a residual dependence on $m$. The profile in $\varepsilon$ distinguishes a leak that is merely likely from one that is certain, and Eq.~\eqref{eq:eps-growth} quantifies how quickly the privacy-loss parameter must grow after the Page point. Finally, the same language assigns a profile to the carrier, which makes the contrast between content and carrier a comparison of numbers rather than of metaphors.
+
+\paragraph{Limitations.} Messages that fall in at different times, with emission in between, are not covered by Theorem~\ref{thm:privacy-whp}; a composition theorem for that setting is open. The constant in Corollary~\ref{cor:privacy-scaling} is not optimized. The numerics are for at most $14$ qubits and for one family of local circuits. Kerr--Newman backgrounds, massive fields and superradiant sectors are not included in the transport calculation. Finally, a species-resolved leakage rate, obtained by treating each angular mode as a bosonic Gaussian channel with transmissivity $\Gamma_{s\ell}(\omega)$ \cite{bradler15}, would bound how fast each field could carry information to $\mathscr I^+$; we leave its evaluation, and the choice between classical, quantum and private capacities, to future work.
+
+\paragraph{Islands and consensus.} Within a specified AdS/CFT duality, unitary boundary evolution supplies strong evidence for bulk information preservation, but this is not a theorem about four-dimensional asymptotically flat evaporation \cite{maldacena98,banks84}. Replica-wormhole and island calculations recover Page-curve behaviour in controlled models, while their extension to massless long-range gravity is debated \cite{ammz20,ahmst20,pssy22,geng22,antonini25}. The paradox is constructively controlled in important models, not closed in full generality \cite{unruhwald17,raju22}.
+
+\section{Conclusions}\label{sec:conclusions}
+
+We have computed the quantum differential-privacy profile of the map from an infalling message to the Hawking radiation in the Hayden--Preskill model. Before the Page point the radiation is private for every pair of messages, with $\delta_t\lesssim2^{-(b_t-r_t)/2}$ with overwhelming probability and no dependence on the size of the message. After it the profile collapses for every finite $\varepsilon$, and an average guarantee at fixed $\delta$ forces the privacy-loss parameter to grow by $\ln2$ nats per radiated qubit. Exact numerics confirm both regimes: for $14$ qubits the pre-Page profile follows $2^{-(b_t-r_t)/2}$ with a prefactor near $0.7$, random Clifford dynamics leak all or nothing, and brickwork circuits on $12$ qubits need about $20$ layers to reach the Haar profile. After the Page time privacy can only be computational, and an efficient Yoshida--Kitaev decoder shows that it is absent for known dynamics of polynomial complexity; whether it survives for dynamics of exponential complexity is the content of Conjecture~\ref{conj:efi} and of the equivalence proved by Brakerski \cite{brakerski23}. The field that carries the radiation is not private at all: one detected quantum identifies its species with Bayes error at most $0.32$, and a few tens of quanta make the error negligible. All of these statements are conditional on an assumed global isometry. None of them derives unitarity of four-dimensional evaporation, a microscopic encoding mechanism, or cryptographic hardness for an astrophysical black hole.
+
+\begin{acknowledgments}
+The author acknowledges the research environment provided by the Facultad de Ingenier\'{\i}a de Sistemas of Escuela Polit\'ecnica Nacional. This research received no external funding.
+Generative AI tools were used for language editing, formatting and consistency checks of the manuscript and code. The author is responsible for the ideas, calculations and conclusions.
+\end{acknowledgments}
+
+\section*{Data availability}
+The scripts, raw data, metadata and figures that support this study are openly available in Zenodo at \url{https://doi.org/10.5281/zenodo.XXXXXXX}.%% TODO(author): insert DOI after deposit
+ Running \texttt{python run\_all.py} from the archive root regenerates every number and figure in the paper; fixed seeds and library versions are recorded in the accompanying JSON files.
+
+\appendix
+\numberwithin{equation}{section}
+
+\section{Entanglement-assisted recovery, not backup}\label{app:recovery}
+
+The no-go theorems below fix what an exterior entangled partner can and cannot do for an infalling message.
+
+\begin{theorem}[No-cloning; Wootters--Zurek, Dieks \cite{wootters82,dieks82}]\label{thm:noclon}
+There is no unitary $U$ on $\Hilb\otimes\Hilb$ and fixed $\ket{e}$ with $U\ket{\psi}\ket{e}=\ket{\psi}\ket{\psi}$ for all $\ket{\psi}$.
+\end{theorem}
+
+\begin{theorem}[No-deleting; Pati--Braunstein \cite{pati00}]\label{thm:nodel}
+No unitary maps $\ket{\psi}\ket{\psi}\mapsto\ket{\psi}\ket{\Sigma}$ with $\ket{\Sigma}$ independent of an arbitrary unknown $\ket{\psi}$. The statement is often described as the time-reversed dual of no-cloning.
+\end{theorem}
+
+\begin{theorem}[No-hiding; Braunstein--Pati \cite{braunstein07}]\label{thm:nohide}
+Let $U$ on $\Hilb_S\otimes\Hilb_A$ \emph{bleach} the system, so that the reduced final state $\rdm'_S=\sigma_S$ is independent of the input $\ket{\psi}_S$. Then
+\begin{equation}\label{eq:nohide}
+(\mathbb I_S\otimes W_A)\,
+U\big(\ket{\psi}_S\ket{0}_A\big)
+=
+\ket{\psi}_{A_1}\otimes
+\left(\sum_k\sqrt{p_k}\ket{s_k}_S\ket{k}_{A_2}\right),
+\end{equation}
+where $\sigma_S=\sum_kp_k\dyad{s_k}{s_k}$ and $W_A:\Hilb_A\to\Hilb_{A_1}\otimes\Hilb_{A_2}$ is a local isometry independent of $\ket{\psi}$. Thus the input appears intact in a subsystem of $A$ and is recoverable by an operation on $A$ alone. Information cannot hide solely in $S$--$A$ correlations; if it leaves $S$, it is in $A$.
+\end{theorem}
+
+Theorem~\ref{thm:nohide} gives a precise relocation statement for the special case of exact bleaching, and its quantum-mechanical prediction was tested by nuclear magnetic resonance \cite{samal11}. It is not a proof that black-hole evaporation is unitary. Equation~\eqref{eq:nohide} describes relocation, not duplication, consistent with Theorem~\ref{thm:noclon}.
+
+
+
+\paragraph*{No backup.}
+
+ A Bell pair $\tfrac{1}{\sqrt2}(\ket{00}+\ket{11})$ carries \emph{no} local information about any third state: each qubit, traced over its partner, is the maximally mixed $\tfrac12\mathbb{1}$. \enquote{Backup} means a copy, forbidden by Theorem~\ref{thm:noclon}.
+
+ A maximally entangled exterior partner cannot also be entangled with anything else, by the Coffman--Kundu--Wootters inequality for three-qubit tangles $\mathcal T$ \cite{coffman00},
+\begin{equation}\label{eq:ckw}
+\mathcal T(A\,|\,BC)\ge\mathcal T(A\,|\,B)+\mathcal T(A\,|\,C),
+\end{equation}
+a three-qubit sharpening of the general monogamy of maximal entanglement. It is this general monogamy---formalized in the evaporation setting through strong subadditivity \cite{lieb73}---that underlies the AMPS firewall obstruction \cite{amps13}, the sharp form of the tension with black-hole complementarity \cite{susskind93}:
+\begin{equation}\label{eq:ssa}
+S(\rdm_{AB})+S(\rdm_{BC})\ge S(\rdm_{ABC})+S(\rdm_{B}).
+\end{equation}
+A na\"ive maximal backup therefore \emph{re-introduces} the AMPS inconsistency rather than resolving it.
+
+ The no-deleting theorem does not forbid moving an unknown state between registers. A unitary SWAP implements
+\begin{equation}\label{eq:swap-transfer}
+\operatorname{SWAP}\ket{\psi}_A\ket{0}_B
+=
+\ket{0}_A\ket{\psi}_B .
+\end{equation}
+No-deleting only forbids deleting one member of two identical unknown copies while leaving the other unchanged. The obstruction to a literal backup is therefore no-cloning and monogamy, not unitary state transfer.
+
+\paragraph*{Relocation and reference.}
+
+What happens is relocation plus scrambling, not duplication. Under the exact-bleaching assumptions of the no-hiding theorem \eqref{eq:nohide}, the input resides intact and \emph{relocated} in the complement. For approximate channels this conclusion requires a quantitative information--disturbance or approximate-QEC bound; closeness of the complementary channel to a constant channel is tied to existence of a recovery map, with explicit norm-dependent errors \cite{ksw08,beny10}. No approximate black-hole statement follows without specifying that error. The exterior partner is a \emph{reference system}, not a copy: it diagnoses whether the message has become recoverable from the radiation, as in Hayden--Preskill \cite{hayden07}.
+
+\paragraph*{Teleportation.}
+
+The clarifying limit is quantum teleportation \cite{bbcjpw93}: an unknown qubit can be transferred using a shared Bell pair, but the input copy is consumed and two classical bits are required. The pre-shared Bell pair contains nonlocal correlations, not the subsequently chosen unknown message by itself, and it cannot signal superluminally. Yoshida and Yao made the corresponding recovery diagnostic operational: their teleportation protocol distinguishes scrambling from decoherence when the circuit and required side information are available \cite{yoshidaYao19,landsman19}. It is not a static backup.
+
+\paragraph*{ER\,$=$\,EPR and traversable wormholes.}
+
+The conjecture ER\,$=$\,EPR \cite{maldacena13} and the island picture (Sec.~\ref{sec:islands}) provide model-dependent descriptions of where interior information may be reconstructed. Recent algebraic work argues that the Page transition transfers an emergent high-complexity operator subalgebra from the black hole to the radiation \cite{engelhardtLiu24}. A transfer through a bridge can also be engineered in a two-sided thermofield-double geometry made traversable by a double-trace coupling \cite{gao17}.
+
+\begin{remark}[Scope caveat]\label{rem:tfd}
+The traversable-wormhole recovery applies to an engineered two-sided geometry, not directly to a single astrophysical hole with one infalling atom. It is a transfer channel requiring an external coupling. The dimensionless entropy bookkeeping for a Bell pair split across the two sides is given in Appendix~\ref{app:tfd}: $S(\mathrm{BH}_R\cup A)=\sBH+\ln d$, with no $-I(A\!:\!B)$ subtraction.
+\end{remark}
+
+An exterior entangled partner is not a backup copy of an independently prepared infalling state. After the dynamics has encoded the message into accessible radiation, entanglement acts as a reference and as a recovery resource in protocols supplied with the required side information \cite{yoshidaYao19,landsman19}, which is the mechanism exploited in Sec.~\ref{sec:decoders}.
+
+% =====================================================================
+
+% =====================================================================
+\section{Hawking temperature via Bogoliubov coefficients}\label{app:bogo}
+% =====================================================================
+
+Expand the free scalar field in in-modes $\{u_i\}$ and out-modes $\{v_j\}$, with
+\begin{equation}\label{eq:bogoliubov-map}
+v_j=\sum_i\bigl(\alpha_{ji}u_i+\beta_{ji}u_i^{*}\bigr),
+\qquad
+\langle0_{\mathrm{in}}|N_j^{\mathrm{out}}|0_{\mathrm{in}}\rangle
+=\sum_i|\beta_{ji}|^2.
+\end{equation}
+The near-horizon exponential redshift yields a Planck spectrum \cite{hawking75,birrell82,wald94}
+\begin{equation}\label{eq:planck}
+\langle N_\omega\rangle=\frac{1}{e^{\hbar\omega/k_B T_H}-1},\qquad T_H=\frac{\hbar\kappa}{2\pi k_B c}.
+\end{equation}
+Treating this one-mode spectrum as an exactly thermal, uncorrelated final state produces the information-loss problem. A unitary completion needs fine-grained correlations that the occupation number does not determine; the island calculations of Sec.~\ref{sec:islands} reproduce the corresponding Page curve in controlled models.
+
+% =====================================================================
+\section{Page's average-subsystem entropy formula}\label{app:page}
+% =====================================================================
+
+For a Haar-random pure state on $\Hilb_A\otimes\Hilb_B$ with $d_A\le d_B$,
+\begin{equation}\label{eq:page_exact}
+\langle\Svn(\rdm_A)\rangle=\sum_{k=d_B+1}^{d_A d_B}\frac1k-\frac{d_A-1}{2d_B}\approx\ln d_A-\frac{d_A}{2d_B}\quad(1\ll d_A\le d_B),
+\end{equation}
+so a small subsystem is nearly maximally entangled. Identifying $A$ with the radiation and $B$ with the hole (and swapping roles after the Page time) yields the Page curve \cite{page93a,page93b,page13}.
+Page's 1993 article presented the exact finite-dimensional expression as a conjecture; the proof was supplied subsequently by Foong and Kanno \cite{foong94}. The black-hole reading also assumes the dimension bookkeeping and typicality model of Sec.~\ref{sec:setting}; the formula by itself is not a dynamical statement about evaporation.
+
+% =====================================================================
+\section{Proof of the no-hiding theorem}\label{app:nohide}
+% =====================================================================
+
+\emph{(Proof sketch, following \cite{braunstein07}.)} Write the fixed reduced state as $\sigma_S=\sum_kp_k\dyad{s_k}{s_k}$. Every output purification may be expressed as $\ket{\Psi(\psi)}=\sum_k\sqrt{p_k}\ket{s_k}_S\ket{A_k(\psi)}_A$. Linearity of the original isometry and preservation of inner products imply the existence of a single, $\psi$-independent local isometry $W_A$ satisfying $W_A\ket{A_k(\psi)}=\ket{\psi}_{A_1}\ket{k}_{A_2}$ on the image of the encoding. Applying $W_A$ yields Eq.~\eqref{eq:nohide}; the residual state on $S A_2$ is independent of $\ket{\psi}$. No additional weights $q_k$ occur.
+
+% =====================================================================
+\section{Correct entropy bookkeeping for a Bell pair split across a TFD}\label{app:tfd}
+% =====================================================================
+
+Let $\ket{\mathrm{TFD}}$ be pure across the left--right black-hole cut, with dimensionless entropies $S(\rho_L)=S(\rho_R)=\sBH$. Add a Bell pair $\ket{\Phi^+}_{AB}$ of local dimension $d$, with $A$ on the \emph{right} and $B$ on the \emph{left}. Since the TFD entanglement and the Bell entanglement are independent and $A,B$ lie on \emph{opposite} sides of the cut,
+\begin{equation}\label{eq:tfd_correct}
+S(\mathrm{BH}_R\cup A)=S(\mathrm{BH}_L\cup B)=\sBH+\ln d,
+\end{equation}
+with \emph{no} subtraction of $I(A\!:\!B)$. The na\"ive $\sBH+\ln d-I(A\!:\!B)$ miscounts: because $A$ groups with $\mathrm{BH}_R$ and $B$ with $\mathrm{BH}_L$, the mutual information $I(A\!:\!B)=2\ln d$ \emph{crosses} the cut and \emph{contributes} to the cross-side entanglement rather than reducing it. The equality $S(\mathrm{BH}_R\cup A)=S(\mathrm{BH}_L\cup B)$ is mere global purity and does not constitute a backup in the duplication sense (Appendix~\ref{app:recovery}).
+
+% =====================================================================
+\section{Reproducible protocol for greybody transmission}\label{app:greybody}
+% =====================================================================
+
+This appendix specifies the computation behind Fig.~\ref{fig:greybody} and Table~\ref{tab:carrier}. For a Schwarzschild hole set $G=c=\hbar=k_B=1$ and $2M=1$, so
+\begin{equation}\label{eq:greybody-units}
+f(r)=1-\frac1r,\qquad r_*=r+\ln(r-1),\qquad r_H=1,\qquad A_H=4\pi r_H^2=4\pi .
+\end{equation}
+For integer spin $s\in\{0,1,2\}$ use only the Schwarzschild Regge--Wheeler problem
+\begin{equation}\label{eq:greybody-potential}
+\frac{\dd^2\psi}{\dd r_*^2}+\bigl[\omega^2-V_{s\ell}(r)\bigr]\psi=0,\qquad
+V_{s\ell}=f\left[\frac{\ell(\ell+1)}{r^2}+\frac{1-s^2}{r^3}\right],
+\end{equation}
+with the allowed lowest multipole for each field. For a massless Dirac field use one supersymmetric Chandrasekhar partner $V_\pm=W^2\pm\dd W/\dd r_*$, $W=\lambda\sqrt f/r$, $\lambda=j+\tfrac12$; the two partners must agree in transmission within the tolerance stated below \cite{chandrasekhar83}. These equations are not used for Kerr--Newman backgrounds.
+
+For each $(s,\ell,j,\omega)$, the production script starts at
+\begin{equation}\label{eq:boundary-criterion}
+x_-=-22,\qquad x_+=\max\!\left(100,\frac{80}{\omega}\right),
+\end{equation}
+records $|V(x_\pm)|/\omega^2$ as a boundary diagnostic, and then repeats the integration at $x_-=-28$ and $x_+=1.4\max(100,80/\omega)$. A small local potential ratio is not treated as an error bound by itself; acceptance is based on the observed change under this boundary extension. The inversion of $r_*=r+\ln(r-1)$ is evaluated pointwise with the Wright omega function, eliminating the uncontrolled interpolation grid used in the earlier code. Initialize the horizon-normalized solution by
+\begin{equation}\label{eq:horizon-bc}
+\psi(x_-)=e^{-i\omega x_-},\qquad \psi'(x_-)=-i\omega e^{-i\omega x_-},
+\end{equation}
+and integrate the complex first-order system with the DOP853 implementation distributed in SciPy \cite{virtanen20}. The maximum step is $h_{\max}=\pi/(8\omega)$, corresponding to at least 16 accepted step opportunities per asymptotic wavelength; every final mode is repeated with $h_{\max}/2$. The boundary comparison uses $(\mathrm{rtol},\mathrm{atol})=(10^{-9},10^{-11})$; the final extended-boundary solve uses $(10^{-11},10^{-13})$. Software versions, maximum steps and function evaluations are stored with the data. At $x_+$ extract amplitudes directly from $\psi$ and $\psi'$:
+\begin{align}
+A_{\rm in}&=\frac12e^{i\omega x_+}\left(\psi+\frac{i}{\omega}\psi'\right)_{x_+},&
+A_{\rm out}&=\frac12e^{-i\omega x_+}\left(\psi-\frac{i}{\omega}\psi'\right)_{x_+},\label{eq:amplitude-extraction}\\
+\Gamma_{s\ell}(\omega)&=\frac1{|A_{\rm in}|^2},&
+\mathcal R_{s\ell}(\omega)&=\left|\frac{A_{\rm out}}{A_{\rm in}}\right|^2 .\label{eq:gamma-extraction}
+\end{align}
+The normalization in \eqref{eq:gamma-extraction} is valid because the asymptotic wavenumber is $\omega$ at both ends of this massless Schwarzschild problem.
+
+Every reported mode passes three checks. First, the numerically stable normalized flux balance requires
+\begin{equation}\label{eq:wronskian-check}
+\delta_W=|1-\Gamma_{s\ell}-\mathcal R_{s\ell}|\le\tau_W .
+\end{equation}
+with $\tau_W=2\times10^{-10}$. The raw subtraction $\bigl||A_{\rm in}|^2-|A_{\rm out}|^2-1\bigr|$ is also stored, but it is not used for acceptance because subtracting two quantities of order $1/\Gamma$ is ill-conditioned when $\Gamma\ll1$. Second, all positive transmissions are compared through the symmetric log ratio
+\begin{equation}\label{eq:gamma-log-change}
+\delta_{\log\Gamma}(\Gamma_1,\Gamma_2)
+=\left|\ln\!\frac{\Gamma_1}{\Gamma_2}\right|.
+\end{equation}
+Boundary extension requires $\delta_{\log\Gamma}\le5\times10^{-3}$; tolerance tightening and maximum-step halving each require $\delta_{\log\Gamma}\le5\times10^{-5}$. Unlike an ``absolute \emph{or} relative'' rule, this criterion remains informative for very small positive transmissions. The three changes are stored separately. For the Dirac mode, $V_+$ and $V_-$ must additionally satisfy $\delta_{\log\Gamma}\le6\times10^{-3}$. Third, the first three scalar nodes monitor the low-frequency absorption limit
+\begin{equation}\label{eq:scalar-low-frequency}
+\frac{\pi\Gamma_{00}(\omega)}{A_H\omega^2}\longrightarrow1
+\qquad(\omega M\to0),
+\end{equation}
+without imposing that scalar power law on the other spins \cite{page76a,page76b,page77c}. The production record contains $x_\pm$, both potential ratios, function-evaluation counts, maximum steps, $|A_{\rm in}|^2$, $|A_{\rm out}|^2$, $\Gamma$, both flux diagnostics, and the boundary, tolerance, step-halving, and Dirac-partner differences for every frequency.
+
+For the inclusive species calculation, define on the finite interval $[\omega_{\min},\omega_{\max}]$ the transmitted modal weights and their normalized marginal frequency density
+\begin{equation}\label{eq:inclusive-spectrum}
+\begin{aligned}
+w^\infty_{s\ell m}(\omega)
+&:=g_{s\ell m}
+\frac{\Gamma_{s\ell m}(\omega)}{
+\exp(\widetilde E_{mq}/T_H)-(-1)^{2s}},\\
+p_s^\infty(\omega)
+&=\frac{\sum_{\ell,m}w^\infty_{s\ell m}(\omega)}{Z_s},\\
+\int_{\omega_{\min}}^{\omega_{\max}}p_s^\infty(\omega)\,\dd\omega&=1.
+\end{aligned}
+\end{equation}
+where $g_{s\ell m}$ records any polarization or particle/antiparticle multiplicity not already enumerated and $\widetilde E_{mq}=\omega$ for Schwarzschild. If modal identity is required after drawing $\omega$, it is sampled from the explicit conditional distribution
+\begin{equation}\label{eq:conditional-mode-law}
+\pi_s(\ell,m\mid\omega)
+=\frac{w^\infty_{s\ell m}(\omega)}{\sum_{\ell',m'}w^\infty_{s\ell'm'}(\omega)}.
+\end{equation}
+This avoids defining an aggregate $\Gamma_s(\omega)$. The species calculation of Sec.~\ref{sec:transport} evaluates Eq.~\eqref{eq:h3-inclusive-densities} with the complete mode sets listed there, one excluded sentinel multipole per field, a common dense quadrature grid, and both boundary-extended and thinned-grid recomputations. Kerr--Newman extensions require the spin-$s$ Teukolsky equation, flux-normalized coefficients, and separate treatment of $\widetilde E_{mq}<0$ as amplification via \eqref{eq:squeezer}. A negative absorption coefficient must never be inserted as a beam-splitter transmissivity.
+
+% =====================================================================
+\section{Numerical methods}\label{app:numerics}
+% =====================================================================
+
+All numbers in Secs.~\ref{sec:privacy-numerics}, \ref{sec:decoders} and \ref{sec:carrier} come from three scripts in the supplementary archive, run with fixed seeds; library versions are stored in the metadata files. We use $\tfrac12\|\cdot\|_1$ for the trace distance and $E_\gamma(\rho\|\sigma)=\Tr(\rho-\gamma\sigma)_+$ for the hockey-stick divergence, with $\gamma=e^{\varepsilon}$.
+
+A separate script checks the formulas themselves against independent computations: the beam-splitter limits $\Gamma\to0,1$, the Bose and Fermi mixing parameters, the purity lemma by Monte Carlo sampling, the mean in Theorem~\ref{thm:privacy-whp}, the scalar low-frequency law, flux balance, the Page powers, and the arithmetic of the tables. All checks pass.
+
+\subsection{Privacy profile of finite channels}\label{app:numerics-profile}
+A message of $m$ qubits and a pure hole of $n-m$ qubits evolve under $U$; the last $r$ output qubits form $R$ and the remaining $b=n-r$ form $B$. Only the $d_M$ columns of $V=U(\,\cdot\otimes\ket{0}_{B_0})$ are needed. For Haar dynamics they are generated as the $Q$ factor of a complex Gaussian $2^n\times d_M$ matrix with phases fixed by the diagonal of $R$, which reproduces the Haar measure on isometries. Random Clifford unitaries are drawn with \texttt{stim} \cite{gidney21} and applied gate by gate. Brickwork circuits use Haar two-qubit gates on nearest neighbours with open boundaries; the message occupies the first $m$ qubits and the radiation the last $r$, so the light cone must cross the chain before $R$ can depend on $M$.
+
+For each channel and each $\varepsilon\in\{0,0.5,1,2\}$ we compute $\delta(\varepsilon)=\max_{\psi,\phi}E_{e^\varepsilon}(\mathcal E(\psi)\|\mathcal E(\phi))$, the maximum over pure inputs being sufficient by joint convexity. The optimization is an alternating ascent. For fixed inputs the optimal test is the projector $\Lambda$ onto the positive part of $\mathcal E(\psi)-e^\varepsilon\mathcal E(\phi)$; for fixed $\Lambda$ the objective $\bra\psi\mathcal E^\dagger(\Lambda)\ket\psi-e^{\varepsilon}\bra\phi\mathcal E^\dagger(\Lambda)\ket\phi$ is maximized by the top eigenvector $\psi$ and the bottom eigenvector $\phi$ of $\mathcal E^\dagger(\Lambda)$, for every $\varepsilon$. Each step is therefore an exact block maximization and cannot decrease the objective, although the ascent may stop at a local maximum. We start from all pairs of distinct computational basis states (at most six) and eight random pairs, and stop after forty steps or when the gain falls below $10^{-11}$. Every value returned is attained by explicit inputs and a test, so it is a lower bound on $\delta(\varepsilon)$.
+
+Three independent checks run on every instance and the script stops if any fails. (i) For $m=1$ and $n=8$, $\delta(0)$ equals the maximum of $\|\sum_k u_kB_k\|_1$ over the unit sphere, where $\mathcal E(\psi)$ is affine in the Bloch vector $u$; we maximize this three-dimensional function directly and require agreement with the ascent to $5\times10^{-3}$. (ii) When $d_Md_R\le256$, the Choi-state bound $\delta(0)\le\min\{1,\,d_M\|\rho_{QR}-\tau_Q\otimes\rho_R\|_1\}$ used in the proof of Proposition~\ref{prop:privacy} is evaluated exactly and must exceed the lower bound. (iii) When $d_Md_B\le1024$, the decoupling error $\epsilon_{\rm d}=\|\rho_{QB}-\tau_Q\otimes\rho_B\|_1$ is computed and the collapse bound of Proposition~\ref{prop:postpage}, $\delta(\varepsilon)\ge1-2(1+e^\varepsilon)\epsilon_{\rm d}$, must hold to $10^{-7}$. In the production run ($2070$ instance--cut pairs, $1217$~s on four cores) all checks passed. The largest disagreement in (i) was $1.4\times10^{-3}$ over $280$ comparisons, and in the $1100$ cases where (ii) was evaluated the certificate exceeded the lower bound by a median of $0.34$, a direct measure of the looseness introduced by the factor $d_M$.
+
+\subsection{Decoders}\label{app:numerics-decoders}
+The Hayden--Preskill circuit has sixteen qubits: a reference $Q$ entangled with a one-qubit message $A$, an old hole $B$ of six qubits maximally entangled with early radiation $B'$, and an ancilla pair $A'Q'$ held by the decoder. A Haar unitary $U$ acts on $AB$ and $U^*$ on $A'B'$. The decoder collects $d$ output qubits $R_d$ of $AB$ and projects $R_dR_d'$ onto $\ket{\Phi^+}$. The Yoshida--Yao decoder stops there \cite{yoshidaYao19}; the Yoshida--Kitaev decoder applies one Grover iteration $-G_{\rm r}(\mathbb 1-2P)$, with $P$ the Bell projector on $R_dR_d'$ and $G_{\rm r}=U^*_{A'B'}(2\Phi^+_{A'Q'}-\mathbb 1)U^{T}_{A'B'}$ acting only on registers the decoder holds \cite{yoshidaKitaev17}, and then projects again. The two decoders use $U^*$ or $U^T$ once and three times, respectively. For two orthogonal messages the decoder outputs the computational-basis outcome of $Q'$ on success and a random guess on failure; the resulting advantage is $\Tr[\Lambda(\mathcal E(\ket0\!\bra0)-\mathcal E(\ket1\!\bra1))]$ for an efficiently implementable $\Lambda$, a lower bound on the computationally restricted profile at $\varepsilon=0$. Simulations are exact state-vector calculations over $64$ Haar instances (seed $20261201$). For every instance and every $d$ the script checks the Yoshida--Yao identity $p_{\rm succ}F_{\rm cond}=1/d_A^2=1/4$ to $10^{-10}$.
+
+\subsection{Species metrics}\label{app:numerics-carrier}
+The carrier metrics use the normalized number spectra $p_s(\omega)$ of Eq.~\eqref{eq:h3-inclusive-densities} on the common quadrature grid of Appendix~\ref{app:greybody}. For each pair of species we compute the total variation $\mathrm{TV}=\tfrac12\int|p_s-p_{s'}|\,\dd\omega$, the Bayes error $P_{\rm err}=\tfrac12(1-\mathrm{TV})$ for one detected quantum with equal priors, the classical profile $\delta(\varepsilon)=\max\{\int(p_s-e^\varepsilon p_{s'})_+,\int(p_{s'}-e^\varepsilon p_s)_+\}$, and the Chernoff exponent $C=-\min_{0\le a\le1}\ln\int p_s^ap_{s'}^{1-a}\,\dd\omega$, which gives $P_{\rm err}(N)\le\tfrac12e^{-NC}$ for $N$ independent quanta \cite{chernoff52}. Sensitivities are recomputed from the two perturbations already stored with the spectra: transmissions obtained with the non-extended integration boundaries, and the solved frequency grid thinned by a factor of two. The largest changes are $3\times10^{-5}$ and $9.0\times10^{-4}$, respectively, in any of TV, $C$ or $\delta(1)$. As a control, geometric-optics spectra $\omega^2/(e^{\omega/T_H}\mp1)$ isolate the effect of statistics from that of the greybody factors.
+
+\bibliography{references}
+
+\end{document}

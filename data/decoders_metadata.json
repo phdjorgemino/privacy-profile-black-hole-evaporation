@@ -1,0 +1,12 @@
+{
+  "master_seed": 20261201,
+  "instances": 64,
+  "nb": 6,
+  "python": "3.13.18",
+  "numpy": "2.5.3",
+  "unitary_applications": {
+    "YY": 1,
+    "YK_k1": 3
+  },
+  "checks": "YY p*F=1/4 per instance and d; probabilities in [0,1]"
+}
