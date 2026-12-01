@@ -4,6 +4,9 @@ Code and data for the manuscript *Privacy Profile of Black-Hole Evaporation: Qua
 Differential Privacy, Decoupling, and Species-Resolved Hawking Transport*
 (J. F. Miño Ayala, Facultad de Ingeniería de Sistemas, Escuela Politécnica Nacional).
 
+Archived version (DOI): https://doi.org/10.5281/zenodo.24724189  
+Repository: https://github.com/phdjorgemino/privacy-profile-black-hole-evaporation
+
 Every number and figure in the paper is produced by the scripts below. All results are
 conditional on an assumed global isometry; no script simulates microscopic evaporation,
 proves cryptographic hardness or derives unitarity.

@@ -1,15 +1,17 @@
 cff-version: 1.2.0
 message: "If you use this code or data, please cite the article and this archive."
-title: "Privacy Profile of Black-Hole Evaporation: reproduction archive"
+title: "Privacy Profile of Black-Hole Evaporation: Code and Data"
 version: "1.0"
 date-released: "2026-12-01"
 license: MIT
+repository-code: "https://github.com/phdjorgemino/privacy-profile-black-hole-evaporation"
+url: "https://github.com/phdjorgemino/privacy-profile-black-hole-evaporation"
 authors:
   - family-names: "Miño Ayala"
     given-names: "Jorge Fernando"
     affiliation: "Facultad de Ingeniería de Sistemas, Escuela Politécnica Nacional"
     orcid: "https://orcid.org/0009-0002-2191-9588"
-# doi: "10.5281/zenodo.XXXXXXX"                       # TODO: add Zenodo DOI
+doi: "10.5281/zenodo.24724189"
 keywords:
   - black holes
   - Hawking radiation
